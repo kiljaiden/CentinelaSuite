@@ -1,0 +1,13 @@
+-- Centinela 6: BRD_Gerstahn (generado por tools/gen_jefes6.js desde DBM 3.3.5 (DBM-Party-Classic/BlackrockDepths/Gerstahn.lua); no editar a mano)
+-- luacheck: ignore 211 212 311 631
+local C = Centinela
+C:DeclareMod("BRD_Gerstahn", "BRD", function()
+local mod = C:NewMod("BRD_Gerstahn")
+mod:SetInstance("BRD", "prision")
+
+local spec1 = mod:NewSpecial("interrupt", 86620)
+
+mod:On("SPELL_CAST_START", { 86620 }, function(self, args)
+    spec1:Show(args and args.sourceName)
+end)
+end)

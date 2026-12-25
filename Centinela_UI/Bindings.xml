@@ -1,0 +1,25 @@
+<Bindings>
+    <!-- CLICK = secure in combat. PUSHED flash is OnClick pulse in extrabar.lua (no IsKeyDown). -->
+    <Binding name="CLICK Centinela_UI_ExtraBarButton1:LeftButton" header="Centinela_UI">
+        <!-- BINDING_NAME_* set in modules/actionbars/extrabar.lua -->
+    </Binding>
+    <Binding name="CLICK Centinela_UI_ExtraBarButton2:LeftButton"/>
+    <Binding name="CLICK Centinela_UI_ExtraBarButton3:LeftButton"/>
+    <Binding name="CLICK Centinela_UI_ExtraBarButton4:LeftButton"/>
+    <Binding name="CLICK Centinela_UI_ExtraBarButton5:LeftButton"/>
+    <Binding name="CLICK Centinela_UI_ExtraBarButton6:LeftButton"/>
+    <Binding name="CLICK Centinela_UI_ExtraBarButton7:LeftButton"/>
+    <Binding name="CLICK Centinela_UI_ExtraBarButton8:LeftButton"/>
+    <Binding name="CLICK Centinela_UI_ExtraBarButton9:LeftButton"/>
+    <Binding name="CLICK Centinela_UI_ExtraBarButton10:LeftButton"/>
+    <Binding name="CLICK Centinela_UI_ExtraBarButton11:LeftButton"/>
+    <Binding name="CLICK Centinela_UI_ExtraBarButton12:LeftButton"/>
+    <!-- BINDING_NAME_* set in modules/collections/microbutton.lua -->
+    <Binding name="CENTINELAUI_TOGGLE_COLLECTIONS">
+        if Centinela_UI and Centinela_UI.ToggleCollections then Centinela_UI.ToggleCollections() end
+    </Binding>
+    <!-- BINDING_NAME_* set in modules/professions/prof_microbutton.lua -->
+    <Binding name="CENTINELAUI_TOGGLE_PROFESSIONS">
+        if Centinela_UI and Centinela_UI.ToggleProfessionsBook then Centinela_UI.ToggleProfessionsBook() end
+    </Binding>
+</Bindings>

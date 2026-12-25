@@ -1,0 +1,12 @@
+## Interface: 30300
+## Title: |cfff6862eCentinela Suite|r - Errores
+## Notes: Silent Lua error catcher. Centinela shows them in a note (/cen errors).
+## Notes-esES: Rastreador silencioso de errores Lua. Centinela los enseña en una nota (/cen errores).
+## Notes-esMX: Rastreador silencioso de errores Lua. Centinela los enseña en una nota (/cen errores).
+## Author: Creado por Don Arequipa - Líder de la Comunidad Wargames
+## Version: 5.0.0
+## X-License: Todos los derechos reservados (ver LICENCIA.txt)
+## IconTexture: Interface\AddOns\Centinela\Media\logo_round
+## SavedVariables: CentinelaErroresDB
+
+Errores.lua

@@ -1,0 +1,25 @@
+## Interface: 30300
+## Title: |cffc8a45aCentinela|r Damage Meter
+## Notes: Damage, healing and more meter. Works alone or with Centinela Suite.
+## Notes-esES: Medidor de daño, sanación y mucho más. Funciona solo o con Centinela Suite.
+## Notes-esMX: Medidor de daño, sanación y mucho más. Funciona solo o con Centinela Suite.
+## Author: Creado por Don Arequipa - Líder de la Comunidad Wargames
+## Version: 6.0.2
+## X-License: Todos los derechos reservados (ver LICENCIA.txt)
+## OptionalDeps: Centinela, LibSharedMedia-3.0
+## SavedVariables: CentinelaMeterDB
+## X-Category: Combat
+
+Locales\enUS.lua
+Locales\esES-esMX.lua
+Core\Core.lua
+Core\Spells.lua
+Core\Data.lua
+Core\Modes.lua
+UI\Widgets.lua
+UI\Window.lua
+UI\Detail.lua
+UI\Graph.lua
+UI\Report.lua
+UI\Options.lua
+Core\Init.lua

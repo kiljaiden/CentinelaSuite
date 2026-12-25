@@ -1,0 +1,80 @@
+## Interface: 30300
+## Title: |cffc8a45aCentinela|r UI
+## Notes: Full interface with the Forever look: bars, unit frames, nameplates, minimap, map, bags, character, spellbook, talents, professions, group finder, achievements and social. Three designs: Dragonflight, Retail and Blizzard Classic.
+## Notes-esES: Interfaz completa con diseño Forever: barras, marcos de unidad, placas, minimapa, mapa, bolsas, personaje, libro, talentos, profesiones, buscador de grupos, logros y social. Tres diseños: Dragonflight, Retail y Clásico de Blizzard.
+## Notes-esMX: Interfaz completa con diseño Forever: barras, marcos de unidad, placas, minimapa, mapa, bolsas, personaje, libro, talentos, profesiones, buscador de grupos, logros y social. Tres diseños: Dragonflight, Retail y Clásico de Blizzard.
+## Version: 6.6.2
+## IconTexture: Interface\AddOns\Centinela\Media\logo_round
+## Author: Creado por Don Arequipa - Líder de la Comunidad Wargames
+## SavedVariables: CentinelaUIDB, CentinelaUIPiezasDB
+## Dependencies: Centinela
+## OptionalDeps: Blizzard_TimeManager
+## X-License: MIT (ver LICENSE.txt y THIRD_PARTY_NOTICES.md)
+
+# Core libraries (always loaded)
+libs\LibStub\LibStub.lua
+libs\CallbackHandler-1.0\CallbackHandler-1.0.xml
+libs\LibKeyBound-1.0\lib.xml
+libs\AceAddon-3.0\AceAddon-3.0.xml
+libs\AceEvent-3.0\AceEvent-3.0.xml
+libs\AceTimer-3.0\AceTimer-3.0.xml
+libs\AceDB-3.0\AceDB-3.0.xml
+libs\AceLocale-3.0\AceLocale-3.0.xml
+libs\AceLocale-3.0\AceLocale-3.0-Centinela_UI.lua
+libs\AceConsole-3.0\AceConsole-3.0.xml
+libs\AceComm-3.0\AceComm-3.0.xml
+libs\AceSerializer-3.0\AceSerializer-3.0.xml
+libs\LibDeflate\LibDeflate.lua
+libs\LibHealComm-4.0\LibHealComm-4.0.xml
+libs\AbsorbsMonitor-1.0\AbsorbsMonitor-1.0.xml
+libs\LibSwingTimer-1.0\LibSwingTimer-1.0.lua
+
+# AceConfig-3.0 y AceGUI-3.0 van en Centinela_UIOpciones
+
+# Localization (must load after AceLocale and before Centinela_UI.xml)
+Locales\Load_Locales.xml
+
+Centinela_UI.xml
+
+# Centinela UI: kit Forever común (cajas, botón de la comunidad)
+Nucleo\Kit.lua
+
+# Centinela UI: integración con Centinela Suite (centro de control, modo edición, /cui, ElvUI)
+Nucleo\Integracion.lua
+Nucleo\Diseno.lua
+
+# Añadidos Forever: buscador de grupos, pieles, misiones, contador de cola, logros y social
+anadidos\Grupos.lua
+anadidos\Buscador.lua
+anadidos\Pieles.lua
+anadidos\Misiones.lua
+anadidos\Contador.lua
+anadidos\Logros.lua
+anadidos\Social.lua
+anadidos\Retail.lua
+anadidos\Inspeccion.lua
+anadidos\Comercio.lua
+anadidos\Correo.lua
+anadidos\MenuUnidad.lua
+
+# Piezas propias (solo se montan si están encendidas)
+piezas\Locales.lua
+piezas\Base.lua
+piezas\Chat.lua
+piezas\ButtonBag.lua
+piezas\QoL.lua
+piezas\Tooltip.lua
+piezas\Swing.lua
+piezas\ContadorObjetivo.lua
+piezas\Cooldowns\Locales.lua
+piezas\Cooldowns\Data\Cooldowns.lua
+piezas\Cooldowns\Data\Procs.lua
+piezas\Cooldowns\Data\Consumables.lua
+piezas\Cooldowns\ClassPower.lua
+piezas\Cooldowns\CooldownManager.lua
+piezas\Cooldowns\ResourceBar.lua
+piezas\Cooldowns\CDMWindow.lua
+piezas\Arranque.lua
+
+# Páginas en el centro de control (el contenido se carga bajo demanda)
+Nucleo\Paginas.lua

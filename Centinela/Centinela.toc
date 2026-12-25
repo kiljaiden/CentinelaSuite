@@ -1,0 +1,28 @@
+## Interface: 30300
+## Title: |cffc8a45aCentinela|r Suite
+## Notes: Centinela Suite 6 core: control center, profiles, edit mode and minimap. Each piece is a separate addon.
+## Notes-esES: Núcleo de Centinela Suite 6: centro de control, perfiles, modo edición y minimapa. Cada pieza es un accesorio aparte.
+## Notes-esMX: Núcleo de Centinela Suite 6: centro de control, perfiles, modo edición y minimapa. Cada pieza es un accesorio aparte.
+## Author: Creado por Don Arequipa - Líder de la Comunidad Wargames
+## Version: 6.7.0
+## X-License: Todos los derechos reservados (ver LICENCIA.txt)
+## IconTexture: Interface\AddOns\Centinela\Media\logo_round
+## SavedVariables: CentinelaDB
+## X-Centinela-API: 6
+
+Core\Init.lua
+Locales\enUS.lua
+Locales\es.lua
+Core\Events.lua
+Core\DB.lua
+Kit\Atlas.lua
+Kit\Kit.lua
+Kit\Letra.lua
+Core\Objetivos.lua
+Core\Registry.lua
+UI\EditMode.lua
+UI\Control.lua
+UI\Minimap.lua
+UI\Errors.lua
+UI\Installer.lua
+UI\Pages.lua

@@ -1,0 +1,15 @@
+LICENCIA — Centinela UI
+Copyright (c) 2026 Don Arequipa - Líder de la Comunidad Wargames.
+
+1. Lo que es de Don Arequipa
+   Las partes añadidas y escritas por el autor (entre ellas la carpeta anadidos, si está), el nombre
+   Centinela y sus logos. Todos los derechos reservados: para copiarlas, modificarlas o redistribuirlas
+   hace falta su permiso.
+
+2. Lo que es de otros autores
+   Este addon parte de DragonUI (MIT, NeticSoul y colaboradores) y de otras piezas con licencia propia,
+   alguna de ellas GPL-2.0. Siguen siendo de sus autores, y sus licencias mandan sobre el punto 1 en todo
+   lo que les afecte: ver LICENSE.txt y la carpeta LICENSES. No quites esos archivos.
+
+3. Sin garantía
+   Se ofrece «tal cual», sin garantía de ningún tipo.

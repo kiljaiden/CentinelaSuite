@@ -1,0 +1,13 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/ ..\FrameXML\UI.xsd">
+    <!-- Botón de unidad de los marcos de banda (lo crean las cabeceras seguras del juego) -->
+    <Button name="CentinelaBandaBotonTemplate" inherits="SecureUnitButtonTemplate" virtual="true">
+        <Size><AbsDimension x="64" y="34"/></Size>
+        <Scripts>
+            <OnLoad>CentinelaBanda_IniciarBoton(self)</OnLoad>
+            <OnAttributeChanged>CentinelaBanda_CambioAtributo(self, name, value)</OnAttributeChanged>
+            <OnEnter>CentinelaBanda_Entrar(self)</OnEnter>
+            <OnLeave>CentinelaBanda_Salir(self)</OnLeave>
+            <OnShow>CentinelaBanda_Mostrar(self)</OnShow>
+        </Scripts>
+    </Button>
+</Ui>

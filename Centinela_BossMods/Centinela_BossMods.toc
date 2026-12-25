@@ -1,0 +1,54 @@
+## Interface: 30300
+## Title: |cffc8a45aCentinela|r Boss Mods
+## Notes: Centinela Boss Mods 6: boss warnings and timers, voices, head circles, boss panels and the raid/dungeon window.
+## Notes-esES: Centinela Boss Mods 6: avisos y temporizadores de jefes, voces, círculos sobre la cabeza, paneles de jefe y la ventana de banda y mazmorra.
+## Notes-esMX: Centinela Boss Mods 6: avisos y temporizadores de jefes, voces, círculos sobre la cabeza, paneles de jefe y la ventana de banda y mazmorra.
+## Author: Creado por Don Arequipa - Líder de la Comunidad Wargames
+## Version: 6.4.0
+## X-License: Todos los derechos reservados (ver LICENCIA.txt)
+## Dependencies: Centinela
+## SavedVariables: CentinelaBossModsDB
+## IconTexture: Interface\AddOns\Centinela\Media\logo_round
+## X-Centinela-API: 6
+
+# Textos (NS.L y C.L)
+Locales\Locale.lua
+Locales\enUS.lua
+Locales\esES.lua
+Locales\esMX.lua
+Locales\Merge.lua
+
+# Motor: C.BM y utilidades, ajustes, API de modulo, combate, fallos, sincronizacion, voces
+Core\Util.lua
+Core\DB.lua
+Core\Module.lua
+Core\Combat.lua
+Core\Fails.lua
+Core\Sync.lua
+Core\Voice.lua
+
+# Datos: C.DB (instancias y jefes), secciones de la ventana, voces por hechizo
+Data\Instances.lua
+Data\Jefes_WotLK.lua
+Data\Jefes_TBC.lua
+Data\Jefes_Classic.lua
+Data\Secciones.lua
+Data\Adds.lua
+Data\Voices.lua
+Data\VoiceFiles.lua
+
+# Interfaz: barras, avisos, circulos, panel de jefe, ventana de banda/mazmorra
+UI\Bars.lua
+UI\Warnings.lua
+UI\HeadMarks.lua
+UI\Panels.lua
+UI\Adds.lua
+UI\Central.lua
+UI\Ventana.lua
+
+# Jefes (cada archivo solo declara su jefe: se construye al entrar en su instancia)
+Modules\Modulos.xml
+
+# Paginas del centro de control y arranque
+UI\Opciones.lua
+Core\Init.lua

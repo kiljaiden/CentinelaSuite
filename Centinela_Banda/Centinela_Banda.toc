@@ -1,0 +1,25 @@
+## Interface: 30300
+## Title: |cffc8a45aCentinela|r Marcos de Banda
+## Notes: Raid and party frames in the Grid style with the Forever look: indicators, statuses with priorities, raid debuffs, layouts per group size, click casting and test mode.
+## Notes-esES: Marcos de banda y grupo al estilo Grid con el diseño Forever: indicadores, estados con prioridades, debuffs de banda, disposiciones por tamaño de grupo, clics para lanzar y modo de prueba.
+## Notes-esMX: Marcos de banda y grupo al estilo Grid con el diseño Forever: indicadores, estados con prioridades, debuffs de banda, disposiciones por tamaño de grupo, clics para lanzar y modo de prueba.
+## Author: Creado por Don Arequipa - Líder de la Comunidad Wargames
+## Version: 6.1.0
+## X-License: Todos los derechos reservados (ver LICENCIA.txt)
+## IconTexture: Interface\AddOns\Centinela\Media\logo_round
+## Dependencies: Centinela
+## OptionalDeps: Centinela_UI, LibHealComm-4.0, LibSharedMedia-3.0
+## SavedVariables: CentinelaBandaDB
+## X-Category: Raid
+
+Locales.lua
+Nucleo.lua
+Datos\Auras.lua
+Datos\DebuffsBanda.lua
+Estados.lua
+Indicadores.lua
+Plantilla.xml
+Marcos.lua
+Clics.lua
+Prueba.lua
+Opciones.lua
