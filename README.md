@@ -11,6 +11,10 @@ Suite completa para jugar banda y mazmorra: avisos de jefes con voz, una interfa
 > [!NOTE]
 > Los archivos de descarga se subirán pronto. Esta página ya explica todo lo que ofrece el addon.
 
+<p align="center">
+  <img src="captura.png" alt="Centinela Suite en el juego" width="900">
+</p>
+
 ## Funciones
 
 ### Centro de control
