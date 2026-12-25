@@ -10,7 +10,7 @@ mod:SetYells({
 })
 mod:SetLocale({
     enUS = { warnSplit = "Harbinger's Illusion" },
-    esES = {  },
+    esES = { warnSplit = "Ilusión del Presagista",   },
 })
 
 local warn1 = mod:NewAnnounce("custom", nil, { key = "custom_warnSplit", text = function(m) return m.L.warnSplit end })

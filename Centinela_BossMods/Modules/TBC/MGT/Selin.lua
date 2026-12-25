@@ -6,7 +6,7 @@ local mod = C:NewMod("MGT_Selin")
 mod:SetInstance("MGT", "tramo1")
 mod:SetLocale({
     enUS = { warningFelCrystal = "Fel Crystal - Switch Targets" },
-    esES = {  },
+    esES = { warningFelCrystal = "Cristal vil: ¡cambia de objetivo!",   },
 })
 
 local spec1 = mod:NewSpecial("custom", nil, { key = "custom_warningFelCrystal", text = function(m) return m.L.warningFelCrystal end, default = C.RoleFilter("tank", "dps") })

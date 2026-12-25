@@ -167,6 +167,7 @@ function F:Finish(mod, isWipe, duration, hp)
         F:Print(entry)
         if d.announce ~= "none" then F:Announce(entry, d.announce) end
     end
+    if (not isWipe and d.window) or (isWipe and d.windowWipe) then F:ShowWindow(1) end
 end
 
 local function Clock(sec)
@@ -251,6 +252,45 @@ end
 
 function F:GetHistory() return BM.global.fails end
 function F:ClearHistory() wipe(BM.global.fails) end
+
+
+-------------------------------------------------------------------------------
+-- Ventana del informe: se abre sola al acabar el jefe; /cen informe la vuelve a abrir
+-------------------------------------------------------------------------------
+local W, pos = nil, 1
+local function Crear()
+    local K = C.Kit
+    W = K:Window("CentinelaInformeJefe", 560, 440, L.FAIL_TITLE)
+    local c = W.content
+    W.cab = K:Text(c, 13); W.cab:SetPoint("TOPLEFT", 4, -4); W.cab:SetPoint("TOPRIGHT", -8, -4)
+    W.sf = K:Scroll(c); W.sf:SetPoint("TOPLEFT", 4, -28); W.sf:SetPoint("BOTTOMRIGHT", -4, 36)
+    W.txt = K:Text(W.sf.child, 12); W.txt:SetPoint("TOPLEFT", 2, -2); W.txt:SetJustifyV("TOP"); W.txt:SetSpacing(4)
+    W.ant = K:Button(c, "<", 28, 24); W.ant:SetPoint("BOTTOMLEFT", 4, 4)
+    W.ant:SetScript("OnClick", function() F:ShowWindow(pos + 1) end)
+    W.sig = K:Button(c, ">", 28, 24); W.sig:SetPoint("LEFT", W.ant, "RIGHT", 4, 0)
+    W.sig:SetScript("OnClick", function() F:ShowWindow(pos - 1) end)
+    W.num = K:Text(c, 11, BM.COLORS.dim); W.num:SetPoint("LEFT", W.sig, "RIGHT", 8, 0)
+    local borra = K:Button(c, L.FAIL_BTN_CLEAR, 130, 24, "red"); borra:SetPoint("BOTTOMRIGHT", -4, 4)
+    borra:SetScript("OnClick", function() F:ClearHistory(); F:ShowWindow(1) end)
+    local di = K:Button(c, L.FAIL_BTN_ANNOUNCE, 140, 24); di:SetPoint("RIGHT", borra, "LEFT", -6, 0)
+    di:SetScript("OnClick", function() local e = F:GetHistory()[pos]; if e then F:Announce(e, "group") end end)
+end
+function F:ShowWindow(i)
+    if not C.Kit then return end
+    if not W then Crear() end
+    local h = F:GetHistory()
+    pos = math.max(1, math.min(math.max(1, #h), i or 1))
+    local e = h[pos]
+    W.cab:SetText(e and F:Header(e) or "")
+    W.txt:SetWidth(510)
+    W.txt:SetText(e and table.concat(F:BuildLines(e), "\n") or ("|cff999999" .. L.FAIL_EMPTY .. "|r"))
+    W.num:SetText(#h > 0 and string.format(L.FAIL_POS, pos, #h) or "")
+    if pos < #h then W.ant:Enable() else W.ant:Disable() end
+    if pos > 1 then W.sig:Enable() else W.sig:Disable() end
+    W:Show()
+    W.sf:SetChildHeight((W.txt:GetStringHeight() or 10) + 8); W.sf:ScrollToTop()
+end
+function F:ToggleWindow() if W and W:IsShown() then W:Hide() else F:ShowWindow(1) end end
 
 function F:Init()
     BM:OnGroupDeath(function(name)

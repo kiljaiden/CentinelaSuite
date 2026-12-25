@@ -6,7 +6,7 @@ local mod = C:NewMod("SETH_Syth")
 mod:SetInstance("SETH", "recorrido")
 mod:SetLocale({
     enUS = { warnSummon = "Summon Elementals" },
-    esES = {  },
+    esES = { warnSummon = "Invoca elementales",   },
 })
 
 local warn1 = mod:NewAnnounce("custom", nil, { key = "custom_warnSummon", text = function(m) return m.L.warnSummon end })

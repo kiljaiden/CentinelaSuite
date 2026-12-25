@@ -48,14 +48,15 @@ function BM:OnLog(subs, fn)
         table.insert(logBySub[s], fn)
     end
 end
-local function DispatchLog(ts, sub, ...)
-    for i = 1, #logAll do logAll[i](ts, sub, ...) end
-    local list = logBySub[sub]
-    if list then for i = 1, #list do list[i](ts, sub, ...) end end
-end
-local function SafeLog(...)
-    local ok, err = pcall(DispatchLog, ...)
+-- cada oyente va aparte: si uno falla, los demas (circulos, barras, fallos) siguen recibiendo el evento
+local function Call(fn, ...)
+    local ok, err = pcall(fn, ...)
     if not ok then geterrorhandler()(err) end
+end
+local function SafeLog(ts, sub, ...)
+    for i = 1, #logAll do Call(logAll[i], ts, sub, ...) end
+    local list = logBySub[sub]
+    if list then for i = 1, #list do Call(list[i], ts, sub, ...) end end
 end
 function BM:HookCombatLog()
     if BM.logHooked then return end

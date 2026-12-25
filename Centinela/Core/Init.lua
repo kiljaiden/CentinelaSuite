@@ -9,7 +9,7 @@ local C = {}
 _G.Centinela = C
 
 C.ADDON = ADDON or "Centinela"
-C.VERSION = "6.8.0"
+C.VERSION = "6.9.0"
 C.VERSION_NUM = 60000
 C.AUTHOR = "Creado por Don Arequipa - Líder de la Comunidad Wargames"
 C.TITLE = "|cffc8a45aCentinela|r Suite"
@@ -28,6 +28,8 @@ local LOCALE = GetLocale and GetLocale() or "esES"
 C.LOCALE = LOCALE
 local isSpanish = (LOCALE == "esES" or LOCALE == "esMX")
 -- El usuario juega en español: cualquier cliente que no sea inglés usa también el español
+--- Texto según el idioma del cliente, para lo que no está en las tablas
+function C.Tr(e, i) if i and (LOCALE == "enUS" or LOCALE == "enGB") then return i end return e end
 local primary = (LOCALE == "enUS" or LOCALE == "enGB") and en or es
 local secondary = primary == es and en or es
 

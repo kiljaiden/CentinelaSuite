@@ -256,6 +256,7 @@ boot:SetScript("OnEvent", function(self, event, name)
         self:UnregisterEvent("ADDON_LOADED")
         C.Profiles:InitPending()
         C.db = C:NewDB("CentinelaDB", C.SUITE_DEFAULTS)
+        if C.db.global.estilo and C.PonerMedios then C:PonerMedios() end
         C:BindDB("suite", C.db)
         C.db.OnProfileChanged = function()
             C:ApplyHolders()

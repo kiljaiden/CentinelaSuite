@@ -84,6 +84,7 @@ function HM:Set(source, name, opts)
     end
     m.start = m.expires - (m.duration or 0)
     HM:Wake()
+    if HM.Note and not (m.noted and now - m.noted < 5) then m.noted = now; HM.Note(source, name) end
     BM:Fire("CENTINELA_HEADMARK", source, name, type(m.icon) == "number" and m.icon or nil)
 end
 
@@ -169,8 +170,13 @@ local function ScanClassic()
 end
 
 function HM:PlateFor(name)
+    if awesome then      -- la del cliente por su unidad de grupo: no depende de haber visto nacer la placa
+        local unit = C.GroupUnitByName(name)
+        local plate = unit and C_NamePlate.GetNamePlateForUnit(unit)
+        if plate and plate:IsVisible() then return plate end
+    end
     local p = HM.plates[name]
-    if p and p.plate and p.plate:IsShown() then return p.plate end
+    if p and p.plate and p.plate:IsVisible() then return p.plate end
 end
 
 local platesForced = false
@@ -178,11 +184,51 @@ local function SetFriendPlates(on)
     if InCombatLockdown() and not on then return end
     if on then
         if GetCVar("nameplateShowFriends") == "1" then return end
-        if pcall(SetCVar, "nameplateShowFriends", "1") then platesForced = true end
+        pcall(SetCVar, "nameplateShowFriends", "1")
+        if GetCVar("nameplateShowFriends") == "1" then platesForced = true; BM.global.platesForced = true end
     elseif platesForced then
-        platesForced = false
+        platesForced = false; BM.global.platesForced = nil
         pcall(SetCVar, "nameplateShowFriends", "0")
     end
+end
+-- Con Wargames Plater las placas aliadas se encienden justo ANTES de entrar en combate (dentro puede que el juego no
+-- deje) y Plater solo enseña las de quien lleva marca: ni llegan tarde ni llenan la pantalla.
+local function BeforeCombat()
+    if not (WargamesPlater and BM.db.enabled and db().enabled and db().autoPlates) then return end
+    local _, kind = IsInInstance()
+    if kind == "raid" then SetFriendPlates(true) end
+end
+function HM:HidesFriend(name) return platesForced and not HM.marks[name or ""] end
+
+-- Ultimas marcas de verdad (no las de prueba): sirve para saber por que un circulo no salio. /cen circulos
+local function Note(source, name)
+    BM:Schedule(0.4, function()
+        local log = BM.global.circulos or {}; BM.global.circulos = log
+        table.insert(log, 1, { t = date("%d/%m %H:%M:%S"), fuente = source, quien = name, placa = HM:PlateFor(name) and true or false,
+            aliadas = GetCVar("nameplateShowFriends"), forzadas = platesForced, combate = InCombatLockdown() and true or false })
+        for i = #log, 31, -1 do log[i] = nil end
+    end, HM)
+end
+HM.Note = Note
+function HM:Report()
+    local n, con = 0, 0
+    for _, u in ipairs(BM.groupUnits) do n = n + 1; if HM:PlateFor(UnitName(u) or "") then con = con + 1 end end
+    BM:Print(string.format("Círculos: %s · AwesomeWotlk: %s · Plater: %s · placas aliadas: %s · del grupo con placa a la vista: %d de %d",
+        db().enabled and "encendidos" or "APAGADOS", awesome and "sí" or "no", WargamesPlater and "sí" or "no",
+        GetCVar("nameplateShowFriends") == "1" and "encendidas" or "apagadas", con, n))
+    local off = {}
+    for _, def in ipairs(HM.sourceList) do
+        if def.boss == "ICC_LichKing" and not def.auto and not HM:IsSourceEnabled(def.key) and def.default ~= false then
+            off[#off + 1] = def.label and def.label() or def.key
+        end
+    end
+    if db().onlyMe then BM:Print("Ojo: está puesto «solo a mí», así que no verás los círculos de los demás.") end
+    if #off > 0 then BM:Print("Círculos del Rey Exánime apagados en su página: " .. table.concat(off, ", ") .. ".") end
+    for i, e in ipairs(BM.global.circulos or {}) do
+        if i > 8 then break end
+        BM:Print(string.format("%s  %s en %s: %s", e.t, e.fuente, e.quien, e.placa and "sobre su cabeza" or "sin placa a la vista, en la fila"))
+    end
+    HM:Test()
 end
 
 -------------------------------------------------------------------------------
@@ -478,6 +524,14 @@ function HM:Init()
             end
         end
     end
+    if BM.global.platesForced then platesForced = true; if not InCombatLockdown() then SetFriendPlates(false) end end   -- quedaron encendidas por un /reload
+    if WargamesPlater then
+        WargamesPlater.OcultaAliado = function(name) return HM:HidesFriend(name) end
+        WargamesPlater.CirculosActivos = function()
+            return BM.db.enabled and db().enabled and db().autoPlates and select(2, IsInInstance()) == "raid"
+        end
+    end
+    BM:On("PLAYER_REGEN_DISABLED", BeforeCombat)
     BM:On("PLAYER_REGEN_ENABLED", function()
         BM:Schedule(3, function()
             if #C.activeMods == 0 and not UnitAffectingCombat("player") then

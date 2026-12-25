@@ -82,4 +82,18 @@ Fonts.locale = _locale
 -- EXPORT
 -- ============================================================================
 
+-- Letra puesta desde fuera (Jaiden+, con Centinela:PonerMedios). Si el addon que la trae ya no está, la de siempre.
+do
+    local sv = _G.CentinelaDB
+    local m = type(sv) == "table" and type(sv.global) == "table" and sv.global.medios
+    if type(m) == "table" and type(m.fuente) == "string" and not _needsSystemFont then
+        local vale = true
+        if m.addon then
+            local n, _, _, on = GetAddOnInfo(m.addon)
+            vale = n and (on or IsAddOnLoaded(m.addon)) and true or false
+        end
+        if vale then Fonts.PRIMARY, Fonts.ACTIONBAR, Fonts.NARROW, Fonts.ARIALN = m.fuente, m.fuente, m.fuente, m.fuente end
+    end
+end
+
 addon.Fonts = Fonts

@@ -889,11 +889,27 @@ end
 local FUENTE, BARRA = K.FONT, K.BAR
 local prueba
 function C:PonerMedios(fuente, barra)
+    -- lo que elegiste en Ajustes (o en JaidenUI+) manda sobre lo que pida un addon de medios
+    local e = C.db and C.db.global.estilo
+    if e then
+        if (e.font or "") ~= "" then fuente = e.font end
+        if (e.barra or "") ~= "" then barra = e.barra end
+    end
     if fuente then
         prueba = prueba or UIParent:CreateFontString(nil, "ARTWORK")
         prueba:SetFont(FUENTE, 10)
         if not prueba:SetFont(fuente, 10) then fuente = nil end   -- archivo que no existe
     end
     K.FONT, K.BAR = fuente or FUENTE, barra or BARRA
+    -- la interfaz elige sus letras al cargar (Centinela_UI/core/fonts.lua): se deja apuntada para la próxima entrada
+    if C.db then C.db.global.medios = fuente and { fuente = fuente, addon = fuente:match("[Aa][Dd][Dd][Oo][Nn][Ss]\\([^\\]+)\\") } or nil end
     C:Fire("CENTINELA_MEDIOS", K.FONT, K.BAR)
+end
+--- Letra y barra propias de Centinela. "" quita la elección. Se guarda para todos tus personajes.
+function C:PonerEstilo(t)
+    local e = C.db.global.estilo or {}; C.db.global.estilo = e
+    if t.font then e.font = t.font end
+    if t.barra then e.barra = t.barra end
+    local J = _G.JaidenPlus      -- sin elección propia vuelve lo que pida Jaiden+
+    if type(J) == "table" and J.VestirCentinela then J.VestirCentinela() else C:PonerMedios() end
 end

@@ -4,7 +4,7 @@
 ## Notes-esES: Centinela Boss Mods 6: avisos y temporizadores de jefes, voces, círculos sobre la cabeza, paneles de jefe y la ventana de banda y mazmorra.
 ## Notes-esMX: Centinela Boss Mods 6: avisos y temporizadores de jefes, voces, círculos sobre la cabeza, paneles de jefe y la ventana de banda y mazmorra.
 ## Author: Creado por Don Arequipa - Líder de la Comunidad Wargames
-## Version: 6.5.1
+## Version: 6.6.0
 ## X-License: Todos los derechos reservados (ver LICENCIA.txt)
 ## Dependencies: Centinela
 ## SavedVariables: CentinelaBossModsDB

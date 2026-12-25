@@ -131,7 +131,7 @@ function CUI:GetDesign()
     return "dragonflight"
 end
 
-function CUI:ApplyDesign(key)
+function CUI:ApplyDesign(key, silent)
     local def = DESIGNS[key]
     local p = addon.db and addon.db.profile
     if not def or not p then return end
@@ -140,6 +140,7 @@ function CUI:ApplyDesign(key)
     end
     local P = addon.Piezas
     if P and P.db then P.db.design = key end
+    if silent then return end      -- el instalador recarga una sola vez, al final
     C:Print(string.format(L.CUI_DESIGN_APPLIED, L["CUI_DESIGN_" .. key]))
     C:AskReload(L.CUI_RELOAD)
 end

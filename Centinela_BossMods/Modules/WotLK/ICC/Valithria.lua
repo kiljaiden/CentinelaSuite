@@ -20,7 +20,9 @@ mod:SetYells({
         win    = "I AM RENEWED! Ysera grant me the favor to lay these foul creatures to rest!",
     },
     esES = {
-        -- Capturalos con /cen yells y pegalos aqui (pull, portal, win)
+        pull   = "Han entrado intrusos en el Sagrario Interior",
+        portal = "He abierto un portal al Sueño. Vuestra salvación está dentro, héroes...",
+        -- falta «win»: capturalo con /cen yells y pegalo aqui
     },
 })
 mod:SetPullYell("pull")

@@ -267,6 +267,43 @@ function Mod:ScanBossTarget(cid, callback, interval, tries)
     Try()
 end
 
+-- (6.6) Seguir la mirada del jefe durante "segundos". El registro no dice a quien lanza: el jefe se gira hacia su victima
+-- y vuelve con el tanque. Vale como victima quien no lo esta tanqueando, o quien no era su objetivo antes de lanzar.
+-- callback(self, nombre, unidad) se llama con cada victima nueva; "tanque" = true si al final solo se le vio mirar al tanque.
+function Mod:WatchBossGaze(cid)          -- anota a quien mira cuando no esta lanzando nada
+    local function Look(s)
+        if not s.inCombat then return end
+        local boss = s:FindUnitByCID(cid)
+        if boss and not UnitCastingInfo(boss) then
+            local name = UnitName(boss .. "target")
+            if name then
+                s.gaze = s.gaze or {}
+                -- recien acabado un lanzamiento puede seguir mirando a la victima: solo vale quien lo tanquea
+                if not s.gaze[cid] or UnitDetailedThreatSituation(boss .. "target", boss) then s.gaze[cid] = name end
+            end
+        end
+        s:Schedule(0.3, Look)
+    end
+    self:Unschedule(Look); Look(self)
+end
+function Mod:ChaseBossTarget(cid, seconds, callback, tankToo)
+    local before, limit, found, last = self.gaze and self.gaze[cid], GetTime() + seconds, nil, nil
+    local function Try(s)
+        local boss = s:FindUnitByCID(cid)
+        local unit = boss and (boss .. "target")
+        local name = unit and UnitName(unit)
+        if name then
+            local tanking = UnitDetailedThreatSituation and UnitDetailedThreatSituation(unit, boss)
+            if (not tanking and (UnitIsPlayer(unit) or UnitInVehicle(unit))) or (before and name ~= before) then
+                if name ~= found then found = name; callback(s, name, unit) end
+            else last = name end
+        end
+        if GetTime() < limit then s:Schedule(0.02, Try)
+        elseif not found and last and tankToo then callback(s, last, unit) end
+    end
+    Try(self)
+end
+
 -------------------------------------------------------------------------------
 -- Opciones
 -------------------------------------------------------------------------------
@@ -416,7 +453,7 @@ function Mod:GetYell(key)
     local loc = C.clientLocale
     local t = self.yells[loc] or ((loc == "esMX" or loc == "esES") and (self.yells.esES or self.yells.esMX)) or nil
     if t and t[key] then return t[key] end
-    if loc == "enUS" or loc == "enGB" then return self.yells.enUS and self.yells.enUS[key] end
+    return self.yells.enUS and self.yells.enUS[key]      -- sin traducir: el original (nombres propios, servidores en ingles)
 end
 function Mod:OnYell(key, handler) self.yellHandlers[key] = handler end
 function Mod:OnEmote(key, handler) self.emoteHandlers[key] = handler end

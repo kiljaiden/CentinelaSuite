@@ -185,31 +185,57 @@ if type(C_NamePlate) == "table" then
     C:RegisterEvent("NAME_PLATE_UNIT_REMOVED", function(_, unit) if unit then plateUnits[unit] = nil end end)
 end
 
+local function MarkSphere(target)
+    C.HeadMarks:Set("lkspheres", target, { icon = 69712, color = { 0.45, 0.85, 1 }, keep = 6, label = C.SpellName(ICE_SPHERE) })
+end
+-- Quita el circulo de alguien si ya no le persigue ninguna esfera viva
+local function UnmarkSphere(target)
+    for _, s in pairs(lk.spheres) do if s.target == target and not s.dead then return end end
+    C.HeadMarks:Remove("lkspheres", target)
+end
 local function AddSphere(self, guid, target, fromSync)
-    if not guid or guid == "" or not target or lk.spheres[guid] then return end
-    lk.sphereCount = lk.sphereCount + 1
-    lk.spheres[guid] = { n = lk.sphereCount, target = target, at = GetTime() }
-    lk.sphereOrder[#lk.sphereOrder + 1] = guid
+    if not guid or guid == "" or not target then return end
+    local s = lk.spheres[guid]
+    if s then                                   -- ya conocida: sigue viva, o ha cambiado de victima
+        if s.dead then return end
+        s.seen = GetTime()
+        if s.target == target then MarkSphere(target) return end
+        local old = s.target
+        s.target = target
+        UnmarkSphere(old)
+    else
+        lk.sphereCount = lk.sphereCount + 1
+        lk.spheres[guid] = { n = lk.sphereCount, target = target, at = GetTime(), seen = GetTime() }
+        lk.sphereOrder[#lk.sphereOrder + 1] = guid
+    end
     warnSphere:CombinedShow(0.5, target)
     if target == UnitName("player") then specSphere:Show() end
-    C.HeadMarks:Set("lkspheres", target, { icon = 69712, color = { 0.45, 0.85, 1 }, keep = 15, label = C.SpellName(ICE_SPHERE) })
+    MarkSphere(target)
     if not fromSync and C.Sync and C.Sync.Send then C.Sync:Send("LKS", guid, target) end
 end
 
 local function CheckSphere(self, unit)
     local guid = UnitExists(unit) and UnitGUID(unit)
-    if guid and not lk.spheres[guid] and C.GetCID(guid) == ICE_SPHERE_CID and not UnitIsDead(unit) then
+    if guid and C.GetCID(guid) == ICE_SPHERE_CID and not UnitIsDead(unit) then
         local target = UnitName(unit .. "target")
         if target then AddSphere(self, guid, target) end
     end
 end
 
 local function ScanSpheres(self)
-    if not self.inCombat or not self.transition then return end
+    if not self.inCombat then return end
     for _, u in ipairs({ "target", "focus", "mouseover" }) do CheckSphere(self, u) end
     for _, u in ipairs(C:GetGroupTargets()) do CheckSphere(self, u) end
     for u in pairs(plateUnits) do CheckSphere(self, u) end
-    self:Schedule(0.2, ScanSpheres)
+    -- al acabar la interfase quedan esferas sueltas: se siguen hasta que mueran
+    local live = self.transition
+    for _, s in pairs(lk.spheres) do
+        if not s.dead and GetTime() - s.seen < 20 then
+            live = true
+            if GetTime() - s.seen > 1 and GetTime() - s.seen < 12 then MarkSphere(s.target) end      -- nadie la mira ahora: sigue en pie
+        end
+    end
+    if live then self:Schedule(0.15, ScanSpheres) end
 end
 
 if C.Sync and C.Sync.handlers then
@@ -429,10 +455,10 @@ end)
 
 mod:On("SPELL_CAST_START", SHADOW_TRAP, function(self)
     timerTrap:Start()
-    self:ScanBossTarget(LK, function(_, target)
+    self:ChaseBossTarget(LK, 0.9, function(_, target)
         warnTrap:Show(target)
         if target == UnitName("player") then specTrap:Show(); sayTrap:Say() end
-    end, 0.03, 10)
+    end)
 end)
 
 -- Transiciones -----------------------------------------------------------
@@ -500,7 +526,7 @@ mod:On("UNIT_DIED", nil, function(self, args)
     local s = lk.spheres[args.destGUID or ""]
     if s and not s.dead then
         s.dead = true
-        C.HeadMarks:Remove("lkspheres", s.target)
+        UnmarkSphere(s.target)
     end
 end)
 
@@ -523,7 +549,7 @@ mod:On("SPELL_CAST_START", DEFILE, function(self)
     local n = lk.defileCount
     lk.defile = { n = n, at = GetTime(), hits = 0, victims = {} }
     lk.defileTargets[n] = { name = "?", hits = 0 }
-    self:ScanBossTarget(LK, function(_, target, unit)
+    self:ChaseBossTarget(LK, 1.9, function(_, target, unit)
         if lk.defile and lk.defile.n == n then lk.defile.target = target end
         lk.defileTargets[n].name = target
         warnDefile:Show(target)
@@ -536,7 +562,7 @@ mod:On("SPELL_CAST_START", DEFILE, function(self)
             SetRaidTarget(target, 8)
             self:Schedule(8, function() if GetRaidTargetIndex(target) == 8 then SetRaidTarget(target, 0) end end)
         end
-    end, 0.03, 15)
+    end, true)
 end)
 
 -- Cada golpe de Profanar la hace crecer: se cuenta quien lo recibe
@@ -648,7 +674,8 @@ end)
 local TRAP_HIT = 73529
 local traps, trapN = {}, 0
 
-C.CircleSource(mod, "lkdefile", DEFILE, { label = function() return C.SpellName(DEFILE) .. " / " .. C.SpellName(SHADOW_TRAP) end })
+C.CircleSource(mod, "lkdefile", DEFILE, { label = function() return C.SpellName(DEFILE) end })
+C.CircleSource(mod, "lktrap", SHADOW_TRAP, { label = function() return C.SpellName(SHADOW_TRAP) end })
 C.CircleSource(mod, "lknecrotic", 70337, { label = function() return C.SpellName(70337) end })
 
 mod:AddOption("trap_announce", false, function() return L.LK_OPT_TRAP_ANNOUNCE end, "announce", TRAP_HIT)
@@ -664,9 +691,14 @@ local function Announce(msg)
 end
 
 mod:On("SPELL_CAST_START", DEFILE, function(self)
-    self:ScanBossTarget(LK, function(_, target)
-        C.HeadMarks:Set("lkdefile", target, { icon = DEFILE, color = { 0.6, 0.2, 0.85 }, duration = 3, label = C.SpellName(DEFILE) })
-    end, 0.03, 15)
+    -- se sigue su mirada durante todo el lanzamiento (2 s): si cambia de victima, el circulo cambia con ella
+    local fin, quien = GetTime() + 2, nil
+    C.HeadMarks:Clear("lkdefile")
+    self:ChaseBossTarget(LK, 1.9, function(_, target)
+        if quien then C.HeadMarks:Remove("lkdefile", quien) end
+        quien = target
+        C.HeadMarks:Set("lkdefile", target, { icon = DEFILE, color = { 0.6, 0.2, 0.85 }, duration = math.max(1.5, fin - GetTime() + 1.5), label = C.SpellName(DEFILE) })
+    end, true)
 end)
 
 mod:On("SPELL_CAST_START", SHADOW_TRAP, function(self)
@@ -674,10 +706,13 @@ mod:On("SPELL_CAST_START", SHADOW_TRAP, function(self)
     local n = trapN
     traps[n] = { n = n, at = GetTime(), target = "?", hits = {} }
     for i = n - 5, 1, -1 do traps[i] = nil end
-    self:ScanBossTarget(LK, function(_, target)
+    local quien
+    self:ChaseBossTarget(LK, 0.9, function(_, target)      -- 0,5 s de lanzamiento + lo que tarde en llegar
         if traps[n] then traps[n].target = target end
-        C.HeadMarks:Set("lkdefile", target, { icon = SHADOW_TRAP, color = { 0.35, 0.35, 0.45 }, duration = 3, label = C.SpellName(SHADOW_TRAP) })
-    end, 0.03, 10)
+        if quien then C.HeadMarks:Remove("lktrap", quien) end
+        quien = target
+        C.HeadMarks:Set("lktrap", target, { icon = SHADOW_TRAP, color = { 0.75, 0.55, 1 }, duration = 3.5, label = C.SpellName(SHADOW_TRAP) })
+    end)
 end)
 
 mod:On({ "SPELL_DAMAGE", "SPELL_AURA_APPLIED", "SPELL_MISSED" }, TRAP_HIT, function(self, args)
@@ -751,7 +786,9 @@ function mod:OnCombatStart(delay)
     wipe(traps); trapN = 0
     wipe(fm); lk.vileAt = nil
     C.HeadMarks:Clear("lkdefile"); C.HeadMarks:Clear("lknecrotic")
+    C.HeadMarks:Clear("lktrap")
     prevStartLK(self, delay)
+    self:WatchBossGaze(LK)
 end
 local prevEndLK = mod.OnCombatEnd
 function mod:OnCombatEnd()
@@ -761,7 +798,6 @@ end
 
 -- (6.0) circulos sobre la cabeza de las habilidades del jefe (antes: barras de banda de la 5.0)
 mod:Circle(70541, { default = false, kind = "cast", key = "infest", ids = { 70541, 73779, 73780, 73781 }, dur = 2, color = { 1, 0.75, 0.2 } })
-mod:Circle(73539, { default = false, kind = "cast", key = "trap", ids = { 73539 }, dur = 0.5, color = { 1, 0.75, 0.2 } })
 mod:Circle(72262, { default = false, kind = "cast", key = "quake", ids = { 72262 }, dur = 1.5, color = { 1, 0.75, 0.2 } })
 mod:Circle(68981, { default = false, kind = "cast", key = "winter", ids = { 68981, 74270, 74271, 74272 }, dur = 2.5, color = { 1, 0.75, 0.2 } })
 mod:Circle(72350, { default = false, kind = "cast", key = "fury", ids = { 72350 }, dur = 10, color = { 1, 0.75, 0.2 } })

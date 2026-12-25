@@ -39,6 +39,7 @@ function BM:TestAll()
     if BM.Panels then BM.Panels:Test() end
     if BM.Adds then BM.Adds:Test() end
     if BM.Central then BM.Central:Test() end
+    if BM.Encounter then BM.Encounter:Test() end
     if BM.Ventana then BM.Ventana:Test() end
 end
 
@@ -65,6 +66,8 @@ local function RegisterCommands()
     C:RegisterSlash({ "pull" }, function(rest) BM.Sync:StartPull(tonumber(strtrim(rest or "")) or 10) end, L.OPC_HELP_PULL)
     C:RegisterSlash({ "descanso", "break" }, function(rest) BM.Sync:StartBreak(tonumber(strtrim(rest or "")) or 5) end, L.OPC_HELP_BREAK)
     C:RegisterSlash({ "prueba", "test" }, function() BM:TestAll() end, L.OPC_HELP_TEST)
+    C:RegisterSlash({ "circulos", "círculos", "circles" }, function() BM.HeadMarks:Report() end, L.OPC_HELP_CIRCLES)
+    C:RegisterSlash({ "informe", "fallos", "report", "fails" }, function() BM.Fails:ToggleWindow() end, L.OPC_HELP_FAILS)
     C:RegisterSlash({ "parar", "stop" }, function() BM:StopAll() end, L.OPC_HELP_STOP)
 end
 

@@ -127,12 +127,19 @@ end
 local ELV_MODULES, ELV_PIECES = {}, {}
 CUI.ELV_PIECES = ELV_PIECES
 CUI.rivals = {}          -- { {name=, texts={...}} }
+CUI.owner = {}           -- "m:<módulo>", "p:<pieza>", "uf", "cb" -> { nombre, carpeta si es un especialista }
 local function Detect()
     for k in pairs(ELV_MODULES) do ELV_MODULES[k] = nil end
     for k in pairs(ELV_PIECES) do ELV_PIECES[k] = nil end
     CUI.yieldUF, CUI.yieldCB = false, false
     local rivals = {}
-    local function Take(part, list)
+    wipe(CUI.owner)
+    local function Take(part, list, who, folder)
+        local o = { who, folder }
+        for _, m in ipairs(part.m or {}) do CUI.owner["m:" .. m] = o end
+        for _, p in ipairs(part.p or {}) do CUI.owner["p:" .. p] = o end
+        if part.uf then CUI.owner.uf = o end
+        if part.cb then CUI.owner.cb = o end
         for _, m in ipairs(part.m or {}) do ELV_MODULES[m] = true end
         for _, p in ipairs(part.p or {}) do ELV_PIECES[p] = true end
         if part.uf then CUI.yieldUF = true end
@@ -141,19 +148,19 @@ local function Detect()
     end
     if AddonActive("ElvUI") then
         local r = { name = "ElvUI", texts = {} }
-        Take(ELV_ALL, r.texts); rivals[#rivals + 1] = r
+        Take(ELV_ALL, r.texts, r.name); rivals[#rivals + 1] = r
     end
     if AddonActive("EllesmereUI") then
         local r = { name = "EllesmereUI", texts = {} }
         for _, e in ipairs(ELLES_PARTS) do
-            if AddonActive(e[1]) then Take(e[2], r.texts) end
+            if AddonActive(e[1]) then Take(e[2], r.texts, r.name) end
         end
         if #r.texts > 0 then rivals[#rivals + 1] = r end
     end
     for _, s in ipairs(SPECIALISTS) do
         if AddonActive(s[1]) and not CUI:IsForced(s[1]) then
             local r = { name = s[2], texts = {} }
-            Take(s[3], r.texts); rivals[#rivals + 1] = r
+            Take(s[3], r.texts, r.name, s[1]); rivals[#rivals + 1] = r
         end
     end
     CUI.rivals = rivals
@@ -290,9 +297,33 @@ if core and core.OnInitialize then
         local sv = _G.CentinelaUIDB
         if type(sv) ~= "table" then sv = {}; _G.CentinelaUIDB = sv end
         if type(sv.profileKeys) ~= "table" then sv.profileKeys = {} end
+        if C.Profiles.Rename then C.Profiles.Rename(sv.profiles) end      -- «Don Arequipa» -> «Perfil Básico»
+        for ch, n in pairs(sv.profileKeys) do if n == "Don Arequipa" then sv.profileKeys[ch] = C.DEFAULT_PROFILE end end
         sv.profileKeys[C.CHARKEY] = C.Profiles:Current()
-        return init(self, ...)
+        local r = init(self, ...)
+        CUI:LinkProfiles()
+        return r
     end
+end
+
+-- (6.9) La Suite copia, restablece, exporta e importa también los ajustes de la interfaz
+function CUI:LinkProfiles()
+    local db = addon.db
+    if CUI.linked or not (C.Profiles.RegisterExternal and db and db.sv and db.CopyProfile) then return end
+    CUI.linked = true
+    local TMP = "~centinela"
+    C.Profiles:RegisterExternal("CentinelaUIDB", {
+        profiles = function() db.sv.profiles = db.sv.profiles or {}; return db.sv.profiles end,
+        defaults = function() return addon.defaults and addon.defaults.profile end,
+        put = function(data)
+            CUI.FollowProfile()
+            if db:GetCurrentProfile() ~= C.Profiles:Current() then return end      -- en combate no se cambia
+            if type(data) ~= "table" then db:ResetProfile() return end
+            db.sv.profiles[TMP] = C.CopyTable(data)
+            db:CopyProfile(TMP, true)
+            db.sv.profiles[TMP] = nil
+        end,
+    })
 end
 
 local pendingProfile

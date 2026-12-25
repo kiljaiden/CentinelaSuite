@@ -16,7 +16,7 @@ BM.DEFAULTS = {
     role = { filter = true, mine = "auto" },
     -- Barras: estilo "normal" o "bun" (capsula de exBoss); las que vencen pronto pasan al grupo grande
     bars = {
-        style = "normal", width = 230, height = 20, scale = 1, bigScale = 1.3, enlarge = true, enlargeTime = 8,
+        style = "vivo", vivoHeight = 26, animate = true, now = true, width = 230, height = 20, scale = 1, bigScale = 1.3, enlarge = true, enlargeTime = 8,
         growUp = false, maxBars = 12, icon = true, spark = true, fill = false, fontSize = 11, showTime = true,
         flashEnd = true, bgAlpha = 0.6, spacing = 3, clickable = false, typeColors = true, border = true,
         bunHeight = 24, bunIconGap = 4,
@@ -45,9 +45,11 @@ BM.DEFAULTS = {
     adds = { enabled = true, size = 0.85, auto = true, attach = true, counter = true, width = 170, height = 22, fontSize = 10, scale = 1, max = 8 },
     -- Barra central del encuentro (UI\Central.lua)
     central = { enabled = true, scale = 1 },
+    -- Cabecera del encuentro y avisos de inicio, fase, victoria y wipe (UI\Central.lua)
+    encounter = { enabled = true, banners = true, scale = 1 },
     external = { dbmPull = true, bigwigsPull = true, dbmCombat = true, customTimers = true, dbmCoexist = false, sendDBM = true },
     classicRaids = "auto",
-    fails = { enabled = true, printKill = true, printWipe = false, announce = "none", maxPrint = 10, maxHistory = 15, deaths = true, notes = true },
+    fails = { enabled = true, window = true, windowWipe = true, printKill = true, printWipe = false, announce = "none", maxPrint = 10, maxHistory = 15, deaths = true, notes = true },
     -- Ventana de banda / mazmorra
     ventana = {
         enabled = true, raid = true, party = true, compact = false, pinned = false, announce = false, recordSound = true,
@@ -64,10 +66,16 @@ BM.GLOBAL_DEFAULTS = {
     fails = {},      -- ultimos informes del registro de fallos
     captured = {},
     ventana = { runs = {}, records = {}, history = {} },
+    encounter = {},  -- [modId|dificultad] = { n = intentos seguidos, best = % mas bajo, last = hora }
 }
 
 local function Bind()
     if BM.dbo and BM.dbo.profile then BM.db = BM.dbo.profile end
+    -- (6.6) el estilo plano era el de serie: quien lo tuviera pasa una sola vez al nuevo
+    if BM.db and BM.db.bars and not BM.db.bars.v66 then
+        BM.db.bars.v66 = true
+        if BM.db.bars.style == "normal" then BM.db.bars.style = "vivo" end
+    end
     BM.db = BM.Fill(BM.db, BM.DEFAULTS)
     BM.global = BM.Fill(BM.global, BM.GLOBAL_DEFAULTS)
     -- ajustes de paneles, rastreadores y barras de encuentro que se registraron antes de leer la db

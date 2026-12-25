@@ -3,7 +3,7 @@
 ## Notes: Full interface with the Forever look: bars, unit frames, nameplates, minimap, map, bags, character, spellbook, talents, professions, group finder, achievements and social. Three designs: Dragonflight, Retail and Blizzard Classic.
 ## Notes-esES: Interfaz completa con diseño Forever: barras, marcos de unidad, placas, minimapa, mapa, bolsas, personaje, libro, talentos, profesiones, buscador de grupos, logros y social. Tres diseños: Dragonflight, Retail y Clásico de Blizzard.
 ## Notes-esMX: Interfaz completa con diseño Forever: barras, marcos de unidad, placas, minimapa, mapa, bolsas, personaje, libro, talentos, profesiones, buscador de grupos, logros y social. Tres diseños: Dragonflight, Retail y Clásico de Blizzard.
-## Version: 6.6.2
+## Version: 6.6.4
 ## IconTexture: Interface\AddOns\Centinela\Media\logo_round
 ## Author: Creado por Don Arequipa - Líder de la Comunidad Wargames
 ## SavedVariables: CentinelaUIDB, CentinelaUIPiezasDB

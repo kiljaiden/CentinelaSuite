@@ -1,6 +1,7 @@
 --[[
     Centinela Boss Mods - barras de tiempo
-    Dos estilos: "normal" (barra plana Forever) y "bun" (capsula redondeada con icono circular, idea de exBoss).
+    Tres estilos: "vivo" (6.6: degradado, resplandor, entra deslizandose, vuela al grupo grande, se calienta en los
+    ultimos segundos y termina con un «¡Ahora!»), "normal" (plana) y "bun" (capsula con icono circular).
     Dos grupos: el normal y el grande; una barra que vence pronto (ajuste enlargeTime) salta al grande.
     Clic derecho: ocultar; Mayus+clic: compartir en el chat del grupo (si las barras son pulsables).
     API: Start, Stop, StopPrefix, StopOwner, StopAll, Get, Each, ListOwner, GetRemaining, AddTime, ApplySettings, Test.
@@ -32,6 +33,11 @@ local pool = {}
 local function NewBar()
     local f = CreateFrame("Frame", nil, BM:Holder("bossmods"))
     f:SetFrameStrata("MEDIUM")
+    f.halo = CreateFrame("Frame", nil, f)               -- resplandor por detras (estilo vivo)
+    f.halo:SetPoint("TOPLEFT", -16, 12); f.halo:SetPoint("BOTTOMRIGHT", 16, -12)
+    f.haloT = f.halo:CreateTexture(nil, "BACKGROUND")
+    f.haloT:SetAllPoints(); f.haloT:SetTexture(BM.MEDIA .. "glow"); f.haloT:SetBlendMode("ADD")
+    f.halo:Hide()
     f.bg = f:CreateTexture(nil, "BACKGROUND")
     f.capL = f:CreateTexture(nil, "BACKGROUND")
     f.capR = f:CreateTexture(nil, "BACKGROUND")
@@ -51,6 +57,11 @@ local function NewBar()
     f.spark:SetTexture("Interface\\CastingBar\\UI-CastingBar-Spark")
     f.spark:SetBlendMode("ADD")
     f.spark:SetWidth(14)
+    f.shine = f.sb:CreateTexture(nil, "OVERLAY")        -- brillo que la recorre al entrar
+    f.shine:SetTexture("Interface\\Buttons\\WHITE8X8"); f.shine:SetBlendMode("ADD"); f.shine:Hide()
+    f.edge = f.sb:CreateTexture(nil, "ARTWORK")         -- filo claro de arriba
+    f.edge:SetTexture("Interface\\Buttons\\WHITE8X8"); f.edge:SetHeight(1)
+    f.edge:SetPoint("TOPLEFT"); f.edge:SetPoint("TOPRIGHT"); f.edge:SetVertexColor(1, 1, 1, 0.18); f.edge:Hide()
     f:SetScript("OnMouseUp", function(self, button)
         local bar = self.bar
         if not bar or not db().clickable then return end
@@ -63,9 +74,22 @@ local function NewBar()
     return f
 end
 
+-- Degradado del relleno: de su color oscuro a su color; con "hot" (0..1) se va al rojo
+local function Paint(f, c, hot)
+    local r, g, b = c[1] + (1 - c[1]) * hot, c[2] + (0.16 - c[2]) * hot, c[3] + (0.1 - c[3]) * hot
+    local t = f.sb:GetStatusBarTexture()
+    if t and t.SetGradientAlpha then t:SetGradientAlpha("HORIZONTAL", r * 0.42, g * 0.42, b * 0.42, 1, r, g, b, 1)
+    else f.sb:SetStatusBarColor(r, g, b) end
+    f.haloT:SetVertexColor(r, g, b)
+    f:SetBackdropBorderColor(r * 0.75, g * 0.75, b * 0.75, 1)
+    f.iconRing:SetVertexColor(r, g, b, 1)
+end
+
 local function Style(f, bar, big)
     local d = db()
-    local h = d.style == "bun" and d.bunHeight or d.height
+    local h = d.style == "bun" and d.bunHeight or d.style == "vivo" and d.vivoHeight or d.height
+    f.halo:Hide(); f.shine:Hide(); f.edge:Hide(); f.hot = nil
+    bar.base = Bars:GetColor(bar.color)
     local c = Bars:GetColor(bar.color)
     local tex = BM:BarTexture()
     f:SetScale((d.scale or 1) * (big and d.bigScale or 1))
@@ -75,6 +99,8 @@ local function Style(f, bar, big)
     f.sbBg:SetTexture(tex)
     f.sbBg:SetVertexColor(c[1] * 0.2, c[2] * 0.2, c[3] * 0.2, d.bgAlpha)
     BM:SetFont(f.text, d.fontSize, "OUTLINE")
+    f.text:SetHeight((d.fontSize or 12) + 3)          -- una sola línea: un nombre largo no pisa el temporizador de al lado
+    if f.text.SetWordWrap then f.text:SetWordWrap(false) end
     BM:SetFont(f.timer, d.fontSize, "OUTLINE")
     f.text:SetTextColor(BM.COLORS.text[1], BM.COLORS.text[2], BM.COLORS.text[3])
     f.timer:SetTextColor(1, 1, 1)
@@ -102,12 +128,31 @@ local function Style(f, bar, big)
         f.icon:ClearAllPoints(); f.icon:SetPoint("CENTER"); f.icon:SetWidth(s * 0.84); f.icon:SetHeight(s * 0.84)
         if bar.icon and SetPortraitToTexture and not pcall(SetPortraitToTexture, f.icon, bar.icon) then f.icon:SetTexture(bar.icon) end
         f.icon:SetTexCoord(0, 1, 0, 1)
-        f.iconRing:SetTexture(BM.MEDIA .. "ring"); f.iconRing:SetAllPoints(); f.iconRing:SetVertexColor(c[1], c[2], c[3], 1)
+        f.iconRing:ClearAllPoints(); f.iconRing:SetTexture(BM.MEDIA .. "ring"); f.iconRing:SetAllPoints(); f.iconRing:SetVertexColor(c[1], c[2], c[3], 1)
         f.iconRing:Show(); f.iconBack:Show()
         if d.icon then f.iconFrame:Show() else f.iconFrame:Hide() end
         local inset = 3
         f.sb:SetPoint("TOPLEFT", f, "TOPLEFT", (d.icon and (s + d.bunIconGap - 4) or r), -inset)
         f.sb:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -r, inset)
+    elseif d.style == "vivo" then
+        for _, t in ipairs({ f.bg, f.capL, f.capR }) do t:Hide() end
+        f:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+        f:SetBackdropColor(0.03, 0.03, 0.04, math.max(0.75, d.bgAlpha))
+        local s = d.icon and (h - 2) or 0
+        f.iconFrame:SetWidth(h - 2); f.iconFrame:SetHeight(h - 2)
+        f.iconFrame:SetPoint("LEFT", f, "LEFT", 1, 0)
+        f.icon:ClearAllPoints(); f.icon:SetAllPoints(); f.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+        f.iconBack:Hide()
+        f.iconRing:ClearAllPoints()                      -- raya de su color entre el icono y la barra
+        f.iconRing:SetPoint("TOPLEFT", f.iconFrame, "TOPRIGHT", 0, 0); f.iconRing:SetPoint("BOTTOMLEFT", f.iconFrame, "BOTTOMRIGHT", 0, 0)
+        f.iconRing:SetWidth(2); f.iconRing:SetTexture("Interface\\Buttons\\WHITE8X8"); f.iconRing:Show()
+        if d.icon then f.iconFrame:Show() else f.iconFrame:Hide() end
+        f.sb:SetPoint("TOPLEFT", s + (d.icon and 3 or 1), -1); f.sb:SetPoint("BOTTOMRIGHT", -1, 1)
+        f.sbBg:SetVertexColor(c[1] * 0.12, c[2] * 0.12, c[3] * 0.12, 0.9)
+        f.edge:Show()
+        f.halo:SetFrameLevel(math.max(0, f:GetFrameLevel() - 1))
+        BM:SetFont(f.timer, (d.fontSize or 12) + 3, "OUTLINE")
+        Paint(f, c, 0)
     else
         for _, t in ipairs({ f.bg, f.capL, f.capR }) do t:Hide() end
         if d.border then
@@ -139,6 +184,7 @@ end
 -------------------------------------------------------------------------------
 local anchor, bigAnchor
 local active = {}     -- id -> bar
+local ghosts = {}     -- las que acaban de vencer: se quedan un segundo con «¡Ahora!» y se apagan
 local driver = CreateFrame("Frame")
 driver:Hide()
 
@@ -158,6 +204,42 @@ end
 
 local sortedN, sortedB = {}, {}
 local function SortByEnd(a, b) return a.endTime < b.endTime end
+-- Con animacion cada barra sabe a donde va (tx, ty respecto a su ancla) y se desliza hasta alli
+local function Place(bar)
+    local f = bar.frame
+    local s, up = f:GetScale(), db().growUp
+    f:ClearAllPoints()
+    f:SetPoint(up and "BOTTOM" or "TOP", bar.big and bigAnchor or anchor, up and "TOP" or "BOTTOM", bar.x / s, bar.y / s)
+end
+function Bars:Targets()
+    local d = db()
+    for _, bar in ipairs(ghosts) do table.insert(bar.big and sortedB or sortedN, 1, bar) end
+    for g, list in ipairs({ sortedN, sortedB }) do
+        local y = 2
+        for i, bar in ipairs(list) do
+            local f = bar.frame
+            if g == 1 and i > d.maxBars then f:Hide(); bar.x = nil
+            else
+                bar.tx, bar.ty = 0, d.growUp and y or -y
+                if not bar.x then bar.x, bar.y, bar.born = -34, bar.ty, GetTime() end      -- entra deslizandose
+                y = y + f:GetHeight() * f:GetScale() + (d.style == "bun" and 6 or d.spacing + (d.style == "vivo" and 1 or 0))
+                Place(bar)
+                f:Show()
+            end
+        end
+    end
+    for i = #sortedN, 1, -1 do if sortedN[i].ghost then table.remove(sortedN, i) end end
+    for i = #sortedB, 1, -1 do if sortedB[i].ghost then table.remove(sortedB, i) end end
+end
+-- Pasa al grupo grande volando desde donde estaba
+local function Fly(bar)
+    if not bar.x or not anchor:GetLeft() or not bigAnchor:GetLeft() then return end
+    local up = db().growUp
+    local ax, ay = anchor:GetCenter(); local bx, by = bigAnchor:GetCenter()
+    ay, by = up and anchor:GetTop() or anchor:GetBottom(), up and bigAnchor:GetTop() or bigAnchor:GetBottom()
+    bar.x, bar.y = bar.x + ax - bx, bar.y + ay - by
+end
+
 function Bars:Layout()
     if not anchor then return end
     local d = db()
@@ -166,6 +248,7 @@ function Bars:Layout()
         if bar.big then sortedB[#sortedB + 1] = bar else sortedN[#sortedN + 1] = bar end
     end
     table.sort(sortedN, SortByEnd); table.sort(sortedB, SortByEnd)
+    if d.animate then Bars:Targets() if BM.Panels then BM.Panels:Reanchor() end return end
     for g, list in ipairs({ sortedN, sortedB }) do
         local anc = g == 1 and anchor or bigAnchor
         local prev
@@ -200,7 +283,9 @@ function Bars:Start(id, text, duration, icon, colorKey, owner, elapsedOffset)
     elapsedOffset = elapsedOffset or 0
     if not duration or duration - elapsedOffset <= 0 then return end
     local bar = active[id]
+    for i = #ghosts, 1, -1 do if ghosts[i].id == id and ghosts[i].duration < 3 then EndGhost(i) end end
     if not bar then bar = { id = id }; active[id] = bar end
+    if bar.big and bar.x then bar.x = nil end          -- vuelve a la lista normal entrando de nuevo
     local now = GetTime()
     bar.text, bar.duration, bar.icon, bar.color, bar.owner = text, duration, icon, colorKey or "custom", owner
     bar.startTime = now - elapsedOffset
@@ -213,6 +298,24 @@ function Bars:Start(id, text, duration, icon, colorKey, owner, elapsedOffset)
     Bars:Layout()
     driver:Show()
     return bar
+end
+
+local function EndGhost(i)
+    local bar = table.remove(ghosts, i)
+    bar.ghost = nil
+    Release(bar)
+end
+-- La barra vence sola: «¡Ahora!» durante un segundo
+local function Finish(bar)
+    active[bar.id] = nil
+    if not (db().animate and db().now) or not bar.x or not bar.frame:IsShown() then Release(bar) return end
+    while #ghosts > 2 do EndGhost(1) end
+    bar.ghost = GetTime()
+    ghosts[#ghosts + 1] = bar
+    local f = bar.frame
+    f.bar = nil
+    f.sb:SetValue(1); f.spark:Hide()
+    f.timer:SetText(L.BAR_NOW)
 end
 
 function Bars:Stop(id, noLayout)
@@ -231,7 +334,11 @@ function Bars:StopOwner(owner)
     for id, bar in pairs(active) do if bar.owner == owner then Bars:Stop(id, true) end end
     Bars:Layout()
 end
-function Bars:StopAll() for id in pairs(active) do Bars:Stop(id, true) end Bars:Layout() end
+function Bars:StopAll()
+    for i = #ghosts, 1, -1 do EndGhost(i) end
+    for id in pairs(active) do Bars:Stop(id, true) end
+    Bars:Layout()
+end
 function Bars:Get(id) return active[id] end
 function Bars:Each(fn) for _, bar in pairs(active) do fn(bar) end end
 function Bars:ListOwner(owner, max)
@@ -256,8 +363,61 @@ end
 -------------------------------------------------------------------------------
 -- Pasada por fotograma
 -------------------------------------------------------------------------------
+-- Movimiento y luces: cada fotograma, solo con la animacion puesta
+local function Glide(bar, el, now)
+    local f = bar.frame
+    if not bar.x or not bar.tx then return 1 end
+    if bar.x ~= bar.tx or bar.y ~= bar.ty then
+        local k = math.min(1, el * 9)
+        bar.x, bar.y = bar.x + (bar.tx - bar.x) * k, bar.y + (bar.ty - bar.y) * k
+        if math.abs(bar.x - bar.tx) < 0.4 and math.abs(bar.y - bar.ty) < 0.4 then bar.x, bar.y = bar.tx, bar.ty end
+        Place(bar)
+    end
+    local age = now - (bar.born or 0)
+    if db().style == "vivo" and age < 0.6 then
+        local w = f.sb:GetWidth()
+        f.shine:ClearAllPoints()
+        f.shine:SetPoint("TOP", f.sb, "TOPLEFT", w * age / 0.6, 0); f.shine:SetPoint("BOTTOM", f.sb, "BOTTOMLEFT", w * age / 0.6, 0)
+        f.shine:SetWidth(18); f.shine:SetAlpha(0.35 * (1 - age / 0.6)); f.shine:Show()
+    elseif f.shine:IsShown() then f.shine:Hide() end
+    return math.min(1, age / 0.25)
+end
+local HOT = 5
+local function Animate(el)
+    local now, vivo = GetTime(), db().style == "vivo"
+    for _, bar in pairs(active) do
+        local f = bar.frame
+        local a = Glide(bar, el, now)
+        local rem = bar.endTime - now
+        if vivo then
+            local hot = (rem < HOT and bar.duration > HOT + 2) and (1 - rem / HOT) or 0
+            if hot > 0 then
+                Paint(f, bar.base, hot)
+                local beat = 0.5 + 0.5 * math.sin(now * (6 + 8 * hot))
+                f.halo:Show(); f.haloT:SetAlpha(hot * (0.25 + 0.4 * beat))
+                f.timer:SetTextColor(1, 1 - 0.55 * hot, 1 - 0.8 * hot)
+                f.hot = true
+            elseif f.hot then f.hot = nil; f.halo:Hide(); Paint(f, bar.base, 0); f.timer:SetTextColor(1, 1, 1) end
+        elseif db().flashEnd and rem < 4 then a = a * (0.55 + 0.45 * math.abs(math.sin(now * 5))) end
+        f:SetAlpha(a)
+    end
+    for i = #ghosts, 1, -1 do
+        local bar = ghosts[i]
+        local age = now - bar.ghost
+        if age > 1.1 then EndGhost(i); Bars:Layout()
+        else
+            local f = bar.frame
+            Glide(bar, el, now)
+            if vivo then f.halo:Show(); f.haloT:SetAlpha(0.9 * (1 - age / 1.1)) end
+            f.timer:SetTextColor(1, 0.9, 0.4)
+            f:SetAlpha(age < 0.5 and 1 or 1 - (age - 0.5) / 0.6)
+        end
+    end
+end
+
 local acc = 0
 driver:SetScript("OnUpdate", function(self, el)
+    if db().animate then Animate(el) end
     acc = acc + el
     if acc < 0.03 then return end
     acc = 0
@@ -268,7 +428,7 @@ driver:SetScript("OnUpdate", function(self, el)
         any = true
         local rem = bar.endTime - now
         if rem <= 0 then
-            Bars:Stop(id, true)
+            Finish(bar)
             relayout = true
         else
             local f = bar.frame
@@ -282,11 +442,13 @@ driver:SetScript("OnUpdate", function(self, el)
             end
             -- las que vencen pronto se agrandan
             if d.enlarge and not bar.big and rem <= d.enlargeTime and bar.duration > d.enlargeTime + 2 then
+                if d.animate then Fly(bar) end
                 bar.big = true
                 Style(f, bar, true)
                 relayout = true
             end
-            if d.flashEnd and rem < 4 then f:SetAlpha(0.55 + 0.45 * math.abs(math.sin(now * 5)))
+            if d.animate then      -- la luz la lleva Animate
+            elseif d.flashEnd and rem < 4 then f:SetAlpha(0.55 + 0.45 * math.abs(math.sin(now * 5)))
             else f:SetAlpha(1) end
             -- aviso previo de la habilidad (ajuste «Aviso previo» de su ficha)
             if bar.pre and bar.pre > 0 and not bar.preDone and rem <= bar.pre and bar.duration > bar.pre + 1 then
@@ -298,7 +460,7 @@ driver:SetScript("OnUpdate", function(self, el)
         end
     end
     if relayout then Bars:Layout() end
-    if not any then self:Hide() end
+    if not any and #ghosts == 0 then self:Hide() end
 end)
 
 -------------------------------------------------------------------------------
@@ -328,6 +490,7 @@ end
 function Bars:ApplySettings()
     if not anchor then return end
     anchor:SetWidth(db().width); bigAnchor:SetWidth(db().width)
+    for i = #ghosts, 1, -1 do EndGhost(i) end
     for _, bar in pairs(active) do if bar.frame then Style(bar.frame, bar, bar.big) end end
     Bars:Layout()
 end

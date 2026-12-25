@@ -11,7 +11,7 @@ mod:SetYells({
 })
 mod:SetLocale({
     enUS = { warnSummon = "Steamrigger Mechanics - Switch Targets" },
-    esES = {  },
+    esES = { warnSummon = "Mecánicos de Vaporino: ¡cambia de objetivo!",   },
 })
 
 local warn1 = mod:NewAnnounce("target", 35107)

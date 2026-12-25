@@ -12,6 +12,24 @@ LT:Init(function()
     g.letra = g.letra or {}
     return g.letra
 end)
+do      -- registro común: aquí la letra vale para el centro de control y para lo que sale en combate
+    local G = _G.WargamesEstilo or {}; _G.WargamesEstilo = G; G.addons = G.addons or {}
+    G.addons.Centinela = {
+        claves = function() return { font = true, letra = true, barra = true, escala = true } end,
+        leer = function()
+            if not C.db then return end
+            local e = C.db.global.estilo or {}
+            return { font = e.font or "", letra = LT.DB().letra, barra = e.barra or "", escala = C.db.global.controlScale or 1 }
+        end,
+        poner = function(t)
+            if not C.db then return end
+            if t.font then LT:Set("font", t.font) end
+            if t.letra then LT:Set("letra", t.letra) end
+            if t.escala then C.db.global.controlScale = t.escala; if C.Control and C.Control.frame then C.Control:ApplyScale() end end
+            if (t.font or t.barra) and C.PonerEstilo then C:PonerEstilo(t) end
+        end,
+    }
+end
 LT:Add(function() return C.Control and C.Control.frame end)
 LT:Add(function() return C.Errors and C.Errors.frame end)          -- la nota de errores (/cen errores)
 LT:Add(function() return C.Installer and C.Installer.frame end)
@@ -110,7 +128,7 @@ local function HomePage(parent)
         { L.CC_EDITMODE, function() C.EditMode:Toggle(true) end },
         { L.HOME_PROFILES, function() C:Open("suite", "perfiles") end },
         { L.HOME_INSTALLER, function() C.Installer:Show() end },
-        { L.HOME_ERRORS, function() C.Errors:Toggle() end },
+        { C.Tr("Ayuda", "Help"), function() C:Open("suite", "ayuda") end },
     }
     local x = 0
     for _, q in ipairs(quick) do
@@ -304,6 +322,11 @@ C:RegisterAddon{
         O:Page{ key = "perfiles", title = L.PAGE_PROFILES, icon = "INV_Misc_Note_05" }
         O:Custom("perfiles", ProfilesPage)
 
+        O:Page{ key = "ayuda", title = C.Tr("Ayuda", "Help"), icon = "INV_Misc_QuestionMark" }
+        O:Custom("ayuda", function(parent)
+            local f = CreateFrame("Frame", nil, parent); f:SetPoint("TOPLEFT", 0, 0); f:SetWidth(610); f:SetHeight(10)
+            return C.Ayuda and C.Ayuda:Pintar(f, 610) + 4 or 10
+        end)
         O:Page{ key = "ajustes", title = L.PAGE_SETTINGS, icon = "Trade_Engineering" }
         O:Section("ajustes", L.SET_GENERAL)
         O:Slider("ajustes", L.SET_SCALE, "suite.scale", 0.5, 2, 0.05)
@@ -318,6 +341,13 @@ C:RegisterAddon{
             get = function() return LT.DB().font end, set = function(v) LT:Set("font", v) end }, fonts)
         O:Slider("ajustes", "Tamaño de letra (centro de control, errores e instalador)", {
             get = function() return LT.DB().letra end, set = function(v) LT:Set("letra", v) end }, 0.8, 1.6, 0.05)
+        if C.PonerEstilo then
+            local function E(k) return { get = function() return (C.db.global.estilo or {})[k] or "" end, set = function(v) C:PonerEstilo({ [k] = v }) end } end
+            local barras = {}
+            for _, f in ipairs(LT.BarList and LT.BarList() or { { "", "La del addon" } }) do barras[#barras + 1] = { value = f[1], text = f[2] } end
+            O:Select("ajustes", "Fuente en combate (avisos, barras, banda e interfaz)", E("font"), fonts)
+            O:Select("ajustes", "Barras en combate", E("barra"), barras)
+        end
         O:Section("ajustes", L.SET_MINIMAP)
         O:Toggle("ajustes", L.SET_MINIMAP_SHOW, {
             get = function() return C.db.global.minimap.show end,

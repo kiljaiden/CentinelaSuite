@@ -17,7 +17,11 @@ mod:SetYells({
         phase3 = "I am the light and the darkness! Cower, mortals, before the herald of Deathwing!",
         cutter = "The orbiting spheres pulse with dark energy!",
     },
-    esES = {},
+    esES = {
+        phase2 = "En el reino del crepúsculo solo encontraréis sufrimiento. ¡Entrad si os atrevéis!",
+        phase3 = "¡Yo soy la luz y la oscuridad! ¡Temed, mortales, la llegada de Alamuerte!",
+        cutter = "¡Las esferas que orbitan emiten energía oscura!",
+    },
 })
 
 local PHYSICAL, TWILIGHT = 39863, 40142
@@ -78,6 +82,7 @@ mod:OnYell("phase3", function(self) SetPhase(self, 3) end)
 mod:On("SPELL_CAST_START", PHASING, function(self) SetPhase(self, 2) end)
 
 mod:OnEmote("cutter", function(self)
+    if not self:Throttle("cutter", 8) then return end      -- en algunos servidores el emote llega dos veces
     warnCutter:Show()
     specCutter:Show()
     timerCutter:Start()

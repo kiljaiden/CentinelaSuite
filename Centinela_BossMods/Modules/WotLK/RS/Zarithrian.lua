@@ -12,7 +12,7 @@ mod:SetLocale({
 })
 mod:SetYells({
     enUS = { adds = "Turn them to ash, minions!" },
-    esES = {},
+    esES = { adds = "¡Reducidlos a cenizas, esbirros!" },
 })
 
 local CLEAVE_ARMOR = 74367

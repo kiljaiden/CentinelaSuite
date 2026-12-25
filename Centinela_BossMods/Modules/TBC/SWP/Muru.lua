@@ -7,7 +7,7 @@ mod:SetInstance("SWP", "salon")
 mod:SetBerserk(450)
 mod:SetLocale({
     enUS = { WarnFiend = "Dark Fiend spawned", specWarnVoid = "Darkness - Scatter skulls!", specWarnBH = "Black Hole - Scatter skulls!", specWarnVW = "Void Sentinels in 5", specWarnDarknessSoon = "Darkness soon", TimerPhase = "Entropius" },
-    esES = { WarnFiend = "Maligno oscuro", TimerPhase = "Entropius" },
+    esES = { specWarnVoid = "¡Oscuridad! Apartaos", specWarnBH = "¡Agujero negro! Apartaos", specWarnVW = "Centinelas del vacío en 5 s", specWarnDarknessSoon = "Oscuridad en breve",  WarnFiend = "Maligno oscuro", TimerPhase = "Entropius" },
 })
 
 local warn1 = mod:NewAnnounce("spell", 45996)

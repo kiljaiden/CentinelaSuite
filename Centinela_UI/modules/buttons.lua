@@ -189,7 +189,8 @@ local function NormalizeAdditionalHotkeyVisual(button, hotkey)
     local referenceHotkey = (isMulticast and _G.ActionButton1HotKey) or _G.ShapeshiftButton1HotKey
 
     hotkey:ClearAllPoints()
-    local _, _, _, xOfs, yOfs = referenceHotkey and referenceHotkey:GetPoint(1)
+    local xOfs, yOfs
+    if referenceHotkey then xOfs, yOfs = select(4, referenceHotkey:GetPoint(1)) end
     hotkey:SetPoint('TOPRIGHT', button, 'TOPRIGHT', (xOfs or -2) - (isMulticast and 0 or 2), yOfs or -3)
 
     if not referenceHotkey then

@@ -10,7 +10,8 @@
 local C = Centinela
 local L = C.L
 
-local DEFAULT_PROFILE = "Don Arequipa"
+local DEFAULT_PROFILE = "Perfil Básico"
+local OLD_DEFAULT = "Don Arequipa"      -- así se llamaba hasta la 6.8
 C.DEFAULT_PROFILE = DEFAULT_PROFILE
 
 local P = {}
@@ -19,6 +20,7 @@ C.Profiles = P
 local dbs = {}        -- lista de db en orden de creación
 local bySV = {}       -- svName -> db
 local bound = {}      -- clave -> db
+local ext = {}        -- bases que no crea C:NewDB (la de la interfaz): svName -> adaptador
 C.boundDB = bound
 
 -------------------------------------------------------------------------------
@@ -80,10 +82,21 @@ local function SuiteSV()
     return sv
 end
 
+-- (6.9) «Don Arequipa» pasa a llamarse «Perfil Básico». Si ya hubiera uno con ese nombre no se pisa.
+function P.Rename(profiles)
+    if type(profiles) == "table" and profiles[OLD_DEFAULT] ~= nil and profiles[DEFAULT_PROFILE] == nil then
+        profiles[DEFAULT_PROFILE], profiles[OLD_DEFAULT] = profiles[OLD_DEFAULT], nil
+    end
+end
+local function RenameKeys(sv)
+    for ch, n in pairs(sv.profileKeys) do if n == OLD_DEFAULT then sv.profileKeys[ch] = DEFAULT_PROFILE end end
+    for _, list in pairs(type(sv.pendingImports) == "table" and sv.pendingImports or {}) do P.Rename(list) end
+end
+
 function P:Current()
     local sv = SuiteSV()
     local name = sv.profileKeys[C.CHARKEY]
-    if type(name) ~= "string" or name == "" then name = DEFAULT_PROFILE end
+    if type(name) ~= "string" or name == "" or name == OLD_DEFAULT then name = DEFAULT_PROFILE end
     return name
 end
 
@@ -111,6 +124,7 @@ function C:NewDB(svName, defaults)
     local sv = _G[svName]
     if type(sv) ~= "table" then sv = {}; _G[svName] = sv end
     if type(sv.profiles) ~= "table" then sv.profiles = {} end
+    P.Rename(sv.profiles)
     if type(sv.global) ~= "table" then sv.global = {} end
     if type(sv.char) ~= "table" then sv.char = {} end
     if type(sv.char[C.CHARKEY]) ~= "table" then sv.char[C.CHARKEY] = {} end
@@ -214,6 +228,7 @@ function P:List()
     for _, db in ipairs(dbs) do
         for n in pairs(db.sv.profiles) do add(n) end
     end
+    for _, x in pairs(ext) do for n in pairs(x.profiles() or {}) do add(n) end end
     table.sort(list, function(a, b) return a:lower() < b:lower() end)
     return list
 end
@@ -226,6 +241,7 @@ end
 function P:Set(name)
     name = strtrim(tostring(name or ""))
     if name == "" then return false end
+    if name == OLD_DEFAULT then name = DEFAULT_PROFILE end   -- la guardan otros addons (JaidenUI+) con el nombre viejo
     SuiteSV().profileKeys[C.CHARKEY] = name
     Changed()
     return true
@@ -235,11 +251,13 @@ P.New = P.Set
 
 -- Copia el perfil «from» sobre el activo
 function P:CopyFrom(from)
+    if from == OLD_DEFAULT then from = DEFAULT_PROFILE end
     if not from or from == P:Current() then return false end
     for _, db in ipairs(dbs) do
         local src = db.sv.profiles[from]
         db.sv.profiles[db.profileName] = C.CopyTable(type(src) == "table" and src or {})
     end
+    for _, x in pairs(ext) do x.put((x.profiles() or {})[from]) end
     Changed()
     return true
 end
@@ -247,6 +265,7 @@ end
 function P:Delete(name)
     if not name or name == P:Current() then return false end
     for _, db in ipairs(dbs) do db.sv.profiles[name] = nil end
+    for _, x in pairs(ext) do local t = x.profiles(); if t then t[name] = nil end end
     local keys = SuiteSV().profileKeys
     for ch, n in pairs(keys) do if n == name then keys[ch] = nil end end
     return true
@@ -254,7 +273,42 @@ end
 
 function P:Reset()
     for _, db in ipairs(dbs) do db.sv.profiles[db.profileName] = {} end
+    for _, x in pairs(ext) do x.put(nil) end
     Changed()
+end
+
+-------------------------------------------------------------------------------
+-- (6.9) Bases con su propio sistema de perfiles (la interfaz usa AceDB). Copiar, restablecer, borrar, exportar e
+-- importar un perfil las incluye. Adaptador: profiles() -> { [nombre] = datos }, defaults() -> valores de serie,
+-- put(datos o nil): deja el perfil activo exactamente con esos datos (nil = de serie)
+-------------------------------------------------------------------------------
+function P:RegisterExternal(svName, adapter)
+    ext[svName] = adapter
+    local pend = C.pendingImports and C.pendingImports[svName]
+    if type(pend) == "table" then
+        for n, prof in pairs(pend) do if n == P:Current() then adapter.put(prof) else adapter.profiles()[n] = prof end end
+        C.pendingImports[svName] = nil
+    end
+end
+
+-- Datos de un perfil y valores de serie de una base; nil si ese addon no está cargado
+function P:Raw(svName, name)
+    name = name or P:Current()
+    if bySV[svName] then return bySV[svName].sv.profiles[name] or {}, bySV[svName].defaults.profile end
+    if ext[svName] then return (ext[svName].profiles() or {})[name] or {}, ext[svName].defaults() or {} end
+end
+
+-- Copia ligera (solo lo distinto de serie) de un perfil en todas las bases cargadas
+function P:Snapshot(name)
+    name = name or P:Current()
+    local data = { v = 6, name = name, dbs = {} }
+    local function add(svName)
+        local prof, def = P:Raw(svName, name)
+        local copy = C.CopyTable(prof); Strip(copy, def); data.dbs[svName] = copy
+    end
+    for svName in pairs(bySV) do add(svName) end
+    for svName in pairs(ext) do add(svName) end
+    return data
 end
 
 -- Personajes que usan un perfil
@@ -431,15 +485,7 @@ P._Compress, P._Decompress, P._Serialize, P._Deserialize = Compress, Decompress,
 
 function P:Export(name)
     name = name or P:Current()
-    local data = { v = 6, name = name, dbs = {} }
-    for _, db in ipairs(dbs) do
-        local prof = db.sv.profiles[name]
-        if type(prof) == "table" then
-            local copy = C.CopyTable(prof)
-            Strip(copy, db.defaults.profile)
-            data.dbs[db.svName] = copy
-        end
-    end
+    local data = P:Snapshot(name)
     local out = {}
     Serialize(data, out)
     local raw = table.concat(out)
@@ -466,6 +512,11 @@ end
 function P:Import(text, name)
     local data, err = P:Decode(text)
     if not data then return nil, err end
+    return P:Restore(data, name)
+end
+
+-- Deja el perfil «name» con los datos de P:Snapshot o de un texto importado
+function P:Restore(data, name)
     name = strtrim(tostring(name or data.name or ""))
     if name == "" then name = L.PROF_IMPORTED end
     for svName, prof in pairs(data.dbs) do
@@ -473,6 +524,8 @@ function P:Import(text, name)
             local db = bySV[svName]
             if db then
                 db.sv.profiles[name] = prof
+            elseif ext[svName] then
+                if name == P:Current() then ext[svName].put(prof) else ext[svName].profiles()[name] = prof end
             else
                 -- addon no cargado: se guarda y se aplica cuando cargue
                 local g = SuiteSV()
@@ -490,5 +543,6 @@ end
 -- Los importados pendientes viven en CentinelaDB.pendingImports
 function P:InitPending()
     local g = SuiteSV()
+    RenameKeys(g)
     if type(g.pendingImports) == "table" then C.pendingImports = g.pendingImports end
 end

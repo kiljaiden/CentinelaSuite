@@ -6,8 +6,8 @@ local UnitDebuff, GetNumRaidMembers = C.API.UnitDebuff, C.API.GetNumRaidMembers
 local L = C.L
 local mod = C:NewMod("ICC_Sindragosa")
 mod:SetInstance("ICC", "alaescarcha")
-local d_sindragps = C.PanelSettings(mod, { showBeacons = true, showUnchained = true, showResults = true, warnSide = true, saySide = false, announce = false, icons = false, order = "log", startRight = false, p3Mode = "off", printBacklash = true, stackWarn = 5, warnLayout = true, beaconKeep = 25, resultKeep = 30, width = 220, maxLines = 20, hideEmpty = false, point = { "RIGHT", "RIGHT", -260, 60 } },
-    {  })
+local d_sindragps = C.PanelSettings(mod, { showBeacons = true, showUnchained = true, showResults = true, warnSide = true, saySide = false, announce = false, icons = false, order = "log", startRight = false, p3Sides = true, printBacklash = true, stackWarn = 5, warnLayout = true, beaconKeep = 25, resultKeep = 30, width = 220, maxLines = 20, hideEmpty = false, point = { "RIGHT", "RIGHT", -260, 60 } },
+    { p3Sides = function() return L.GPS_OPT_p3Sides end, startRight = function() return L.GPS_OPT_startRight end, saySide = function() return L.GPS_OPT_saySide end })
 
 mod:SetBerserk(600)
 mod:SetYells({
@@ -15,7 +15,10 @@ mod:SetYells({
         air    = "Your incursion ends here! None shall survive!",
         phase3 = "Now, feel my master's limitless power and despair!",
     },
-    esES = {},
+    esES = {
+        air    = "¡Aquí termina vuestra incursión! ¡Nadie sobrevivirá!",
+        phase3 = "¡Ahora sentid el poder sin fin de mi maestro y desesperad!",
+    },
 })
 
 local FROST_BEACON = 70126
@@ -76,6 +79,7 @@ local gps = { pending = {}, assigned = {}, wave = 0, p3count = 0, unchained = {}
 local function pd() return d_sindragps end
 C.CircleSource(mod, "sindragps", 70126, { label = function() return C.SpellName(70126) .. " (Sindragosa)" end })
 local function SideName(s) return L["GPS_SIDE_" .. s] end
+local function SideTitle(s) return (SideName(s):gsub("^al ", ""):gsub("^a la ", ""):gsub("^%l", string.upper)) end   -- «la derecha» -> «Derecha»
 
 -- Reparto por numero de marcados (igual que DBM con 2, 5 y 6 para que toda la banda vea lo mismo)
 local function Distribution(n)
@@ -122,7 +126,7 @@ local function Announce(list)
         for _, a in ipairs(list) do table.insert(by[a.side], a.name) end
         local parts = {}
         for _, s in ipairs(d.startRight and { "R", "C", "L" } or { "L", "C", "R" }) do
-            if #by[s] > 0 then parts[#parts + 1] = SideName(s) .. ": " .. table.concat(by[s], ", ") end
+            if #by[s] > 0 then parts[#parts + 1] = SideTitle(s) .. ": " .. table.concat(by[s], ", ") end
         end
         SendChatMessage("Centinela GPS - " .. table.concat(parts, "  |  "), "RAID")
     end
@@ -144,7 +148,7 @@ local function MarkHeads(list)
     for _, a in ipairs(list) do
         local expires, duration = BeaconExpires(a.name)
         C.HeadMarks:Set("sindragps", a.name, { icon = FROST_BEACON, color = a.side and SIDE_RGB[a.side] or { 0.6, 0.85, 1 },
-            label = a.side and SideName(a.side) or nil, expires = expires, duration = duration })
+            label = a.side and SideTitle(a.side) or nil, expires = expires, duration = duration })
     end
 end
 
@@ -156,7 +160,7 @@ local function ShowLayout(list)
     for _, a in ipairs(list) do if a.side then table.insert(by[a.side], C.ClassColorName(a.name)) end end
     local parts = {}
     for _, s in ipairs(d.startRight and { "R", "C", "L" } or { "L", "C", "R" }) do
-        if #by[s] > 0 then parts[#parts + 1] = SIDE_COLOR[s] .. SideName(s) .. ":|r " .. table.concat(by[s], ", ") end
+        if #by[s] > 0 then parts[#parts + 1] = SIDE_COLOR[s] .. SideTitle(s) .. ":|r " .. table.concat(by[s], ", ") end
     end
     if #parts > 0 then C.ShowWarningText(mod, table.concat(parts, "  |cff888888-|r  "), C.SpellIcon(FROST_BEACON), { 1, 1, 1 }, mod:PickSound(FROST_BEACON, "normal")) end
 end
@@ -189,11 +193,7 @@ local function AssignP3(self, name)
     local d = pd()
     gps.p3count = gps.p3count + 1
     local side
-    if d.p3Mode == "lr" then
-        side = (gps.p3count % 2 == 1) and "L" or "R"
-    elseif d.p3Mode == "lcr" then
-        side = ({ "L", "C", "R" })[(gps.p3count - 1) % 3 + 1]
-    end
+    if d.p3Sides then side = (gps.p3count % 2 == 1) and "L" or "R" end
     if side and d.startRight then side = MIRROR[side] end
     gps.assigned = { { name = name, side = side, at = GetTime(), count = gps.p3count } }
     MarkHeads(gps.assigned)
@@ -243,7 +243,7 @@ local function GPSLines(out, d, data)
         end)
         for _, a in ipairs(list) do
             local r, g, b = C.PanelUtil.ClassColor(a.name)
-            out[#out + 1] = { a.name, a.side and (SIDE_COLOR[a.side] .. SideName(a.side) .. "|r") or "", r, g, b,
+            out[#out + 1] = { a.name, a.side and (SIDE_COLOR[a.side] .. SideTitle(a.side) .. "|r") or "", r, g, b,
                               pct = a.side and 1 or nil, barColor = a.side and SIDE_RGB[a.side] or nil, icon = C.SpellIcon(FROST_BEACON) }
         end
     end
