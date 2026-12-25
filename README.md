@@ -6,10 +6,10 @@
 
 Suite completa para jugar banda y mazmorra: avisos de jefes con voz, una interfaz nueva para todo el juego, marcos de banda y medidor. Todo se maneja desde un solo centro de control, con perfiles y modo edición.
 
-![versión](https://img.shields.io/badge/versión-6.7.0-blue) ![WoW](https://img.shields.io/badge/WoW-3.3.5a-orange) ![idioma](https://img.shields.io/badge/idioma-español-green)
+![versión](https://img.shields.io/badge/versión-6.8.0-blue) ![WoW](https://img.shields.io/badge/WoW-3.3.5a-orange) ![idioma](https://img.shields.io/badge/idioma-español-green)
 
 > [!NOTE]
-> **[Descargar la versión 6.7.0](https://github.com/kiljaiden/CentinelaSuite/releases/latest)**
+> **[Descargar la versión 6.8.0](https://github.com/kiljaiden/CentinelaSuite/releases/latest)**
 
 <p align="center">
   <img src="captura.png" alt="Centinela Suite en el juego" width="900">
@@ -28,7 +28,7 @@ Suite completa para jugar banda y mazmorra: avisos de jefes con voz, una interfa
 ### Boss Mods
 
 - Avisos y temporizadores para jefes de Clásico, The Burning Crusade y Wrath of the Lich King.
-- Dos voces en español para los avisos y la cuenta atrás, una de hombre y otra de mujer. Se eligen en Opciones > Voces.
+- Cuatro voces en español para los avisos y la cuenta atrás: Alex, Camila, Gonzalo y Elena. Se eligen en Opciones > Voces.
 - Círculos sobre la cabeza de los jugadores marcados, con icono y tiempo.
 - Adds del encuentro dentro de los marcos de jefe: vida, marca y cuánta gente los tiene de objetivo.
 - Barra central con los recursos especiales de cada jefe.
@@ -117,7 +117,7 @@ Texto completo en [LICENCIA.txt](LICENCIA.txt).
 
 - Centinela_UI parte de **DragonUI**, de NeticSoul y colaboradores (MIT). Incluye piezas de otros autores, alguna con licencia GPL-2.0; sus avisos van dentro del addon.
 - Los marcos de banda siguen las ideas de Grid2, con código propio.
-- La voz de hombre es la del autor, recreada con inteligencia artificial (Chatterbox, MIT). La de mujer es una voz sintética de Kokoro-82M (Apache 2.0).
+- Las voces son sintéticas, hechas con inteligencia artificial en luvvoice.com.
 
 ---
 

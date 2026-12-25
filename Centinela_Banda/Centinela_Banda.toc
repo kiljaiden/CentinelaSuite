@@ -4,7 +4,7 @@
 ## Notes-esES: Marcos de banda y grupo al estilo Grid con el diseño Forever: indicadores, estados con prioridades, debuffs de banda, disposiciones por tamaño de grupo, clics para lanzar y modo de prueba.
 ## Notes-esMX: Marcos de banda y grupo al estilo Grid con el diseño Forever: indicadores, estados con prioridades, debuffs de banda, disposiciones por tamaño de grupo, clics para lanzar y modo de prueba.
 ## Author: Creado por Don Arequipa - Líder de la Comunidad Wargames
-## Version: 6.1.0
+## Version: 6.1.1
 ## X-License: Todos los derechos reservados (ver LICENCIA.txt)
 ## IconTexture: Interface\AddOns\Centinela\Media\logo_round
 ## Dependencies: Centinela

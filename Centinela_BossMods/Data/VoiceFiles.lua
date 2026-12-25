@@ -1,5 +1,12 @@
--- Frases propias de Centinela (Media/Voces/Jaiden y Media/Voces/Dora). Lista generada con voces-es/instalar_codigo.py.
+-- Voces y frases propias de Centinela (Media/Voces/<nombre>). Lista generada con voces-es/instalar_codigo.py.
 local C = Centinela
+-- { carpeta, hombre, país en español, país en inglés }
+C.VoiceOwn = {
+    { "Alex", true, "Perú", "Peru" },
+    { "Camila", false, "Perú", "Peru" },
+    { "Gonzalo", true, "Colombia", "Colombia" },
+    { "Elena", false, "Argentina", "Argentina" },
+}
 C.VoiceFiles = {
     ["aesoon"] = true, ["attacktank"] = true, ["bigmob"] = true, ["bombrun"] = true, ["carefly"] = true, ["center"] = true,
     ["changemt"] = true, ["dead"] = true, ["defensive"] = true, ["dispelboss"] = true, ["dispelnow"] = true, ["dontmove"] = true,

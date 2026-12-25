@@ -223,6 +223,7 @@ function B:Repintar()
 end
 
 C:Listen("CENTINELA_PROFILE_CHANGED", function() B:Reconfigurar() end)
+C:Listen("CENTINELA_MEDIOS", function() B:Repintar() end)
 
 C:RegisterSlash({ "banda", "raid" }, function(resto)
     resto = strlower(strtrim(resto or ""))

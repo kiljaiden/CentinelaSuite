@@ -880,3 +880,20 @@ function K:Window(name, w, h, title)
     f:SetScript("OnHide", function() CloseMenu() end)
     return f
 end
+
+-------------------------------------------------------------------------------
+-- Letra y barra de la Suite, desde fuera (Jaiden+ y cualquier addon de medios)
+--   Centinela:PonerMedios(fuente, barra)  -- rutas; nil deja la de serie
+-- Los marcos de combate lo toman al momento; los textos ya creados, al recargar.
+-------------------------------------------------------------------------------
+local FUENTE, BARRA = K.FONT, K.BAR
+local prueba
+function C:PonerMedios(fuente, barra)
+    if fuente then
+        prueba = prueba or UIParent:CreateFontString(nil, "ARTWORK")
+        prueba:SetFont(FUENTE, 10)
+        if not prueba:SetFont(fuente, 10) then fuente = nil end   -- archivo que no existe
+    end
+    K.FONT, K.BAR = fuente or FUENTE, barra or BARRA
+    C:Fire("CENTINELA_MEDIOS", K.FONT, K.BAR)
+end

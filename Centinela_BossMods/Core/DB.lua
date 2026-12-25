@@ -142,4 +142,6 @@ function BM:Set(path, value)
     BM:ApplyAll()
 end
 
+C:Listen("CENTINELA_MEDIOS", function() if BM.db then BM:ApplyAll() end end)
+
 NS.InitDB = function() BM:InitDB() end

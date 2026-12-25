@@ -28,6 +28,5 @@ Todos los derechos reservados.
    autores y conservan sus propias licencias; esta licencia no se aplica a ellas.
 
    En este addon:
-   - Media/Voces/Jaiden: voz del autor, Don Arequipa, recreada con inteligencia artificial (Chatterbox, licencia MIT).
-   - Media/Voces/Dora: voz sintética «ef_dora» de Kokoro-82M (licencia Apache 2.0).
+   - Media/Voces: voces sintéticas (hechas con inteligencia artificial) generadas en luvvoice.com.
    - Los datos de los combates (ids, tiempos y textos) se tomaron de los módulos de DBM 3.3.5; el código es propio.

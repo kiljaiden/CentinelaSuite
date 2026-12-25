@@ -1,8 +1,8 @@
 --[[
     Centinela Boss Mods - voces (antes el complemento Centinela_Voices)
     Dice en voz alta los avisos especiales ("Corre", "Sobre ti", "Interrumpe"...), las fases y una cuenta atras de
-    los temporizadores importantes. Las voces propias viven en Media\Voces\Jaiden y Media\Voces\Dora (mismas
-    frases, lista en Data\VoiceFiles.lua); si falta una, se usa la de un paquete de voces de DBM instalado ("X-DBM-Voice: 1").
+    los temporizadores importantes. Las voces propias viven en Media\Voces\<nombre> (mismas
+    frases, lista de voces y frases en Data\VoiceFiles.lua); si falta una, se usa la de un paquete de voces de DBM instalado ("X-DBM-Voice: 1").
 
     Que voz suena para cada aviso, por orden:
       0. la habilidad tiene la voz apagada en su ficha (ab.voice == false) -> nada
@@ -62,14 +62,15 @@ end
 -------------------------------------------------------------------------------
 function V:Scan()
     wipe(V.packs); wipe(V.byFolder)
-    local own = { folder = "Centinela", name = L.VOICE_OWN_PACK, short = "Centinela", builtin = true,
-                  hasCount = (C.VoiceCountMax or 0) >= 5, files = C.VoiceFiles or {}, path = BM.PATH .. "Media\\Voces\\Jaiden\\" }
-    V.packs[1] = own
-    V.byFolder.Centinela = own
-    local alt = { folder = "CentinelaDora", name = L.VOICE_OWN_PACK_F, short = "Dora", builtin = true,
-                  hasCount = own.hasCount, files = own.files, path = BM.PATH .. "Media\\Voces\\Dora\\" }
-    V.packs[2] = alt
-    V.byFolder.CentinelaDora = alt
+    -- la primera es la de serie y conserva el nombre «Centinela» de los ajustes ya guardados
+    for i, v in ipairs(C.VoiceOwn or {}) do
+        local p = { folder = i == 1 and "Centinela" or "Centinela" .. v[1], short = v[1], builtin = true,
+                    name = L.VOICE_OWN_PACK:format(v[1], v[2] and L.VOICE_MALE or L.VOICE_FEMALE, GetLocale():find("^es") and v[3] or v[4]),
+                    hasCount = (C.VoiceCountMax or 0) >= 5, files = C.VoiceFiles or {}, path = BM.PATH .. "Media\\Voces\\" .. v[1] .. "\\" }
+        V.packs[i] = p
+        V.byFolder[p.folder] = p
+    end
+    V.byFolder.CentinelaDora = V.byFolder.CentinelaCamila   -- voz retirada en la 6.5.0
     for i = 1, GetNumAddOns() do
         local folder = GetAddOnInfo(i)
         if folder and GetAddOnMetadata(i, "X-DBM-Voice") == "1" then

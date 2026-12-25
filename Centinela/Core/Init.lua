@@ -9,7 +9,7 @@ local C = {}
 _G.Centinela = C
 
 C.ADDON = ADDON or "Centinela"
-C.VERSION = "6.7.0"
+C.VERSION = "6.8.0"
 C.VERSION_NUM = 60000
 C.AUTHOR = "Creado por Don Arequipa - Líder de la Comunidad Wargames"
 C.TITLE = "|cffc8a45aCentinela|r Suite"

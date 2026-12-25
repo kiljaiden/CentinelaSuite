@@ -31,6 +31,7 @@ local RUTA_TEX = {
 }
 
 function I:Textura(nombre)
+    if nombre == "centinela" and K then return K.BAR end      -- puede cambiarla Centinela:PonerMedios
     if RUTA_TEX[nombre] then return RUTA_TEX[nombre] end
     local LSM = LibStub and LibStub("LibSharedMedia-3.0", true)
     local t = LSM and LSM:Fetch("statusbar", nombre, true)
