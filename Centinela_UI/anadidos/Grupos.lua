@@ -1,7 +1,7 @@
 --[[
     Centinela UI - Grupos (3.3.5): buscador de bandas con emparejamiento por GS y grupos personalizados
     El servidor 3.3.5 no tiene ni lo uno ni lo otro: lo hacen entre sí los jugadores que llevan Centinela.
-      * Canal oculto "CentinelaGrupos" (SendChatMessage CHANNEL, oculto en el chat con un filtro) para anunciar:
+      * Canal oculto "ComunidadWargames", común a los addons sin familia (SendChatMessage CHANNEL, oculto en el chat con un filtro) para anunciar:
           Q  en cola de banda        X  sale de la cola        F  banda formándose (abierta)
           C  banda cerrada (llena)   L  anuncio de grupo       D  anuncio retirado     R  pide anuncios
       * Susurros de addon (prefijo CENLFG) para solicitar, invitar, rechazar y avisar del emparejamiento.
@@ -17,7 +17,7 @@ if not addon then return end
 local G = { listeners = {} }
 addon.Groups = G
 
-local CHANNEL, TAG, PREFIX = "CentinelaGrupos", "CNG1", "CENLFG"
+local CHANNEL, TAG, PREFIX = "ComunidadWargames", "CNG1", "CENLFG"
 local SEP = "~"
 local HEARTBEAT, LIST_EVERY, STALE_Q, STALE_L, INVITE_WAIT = 25, 40, 80, 150, 70
 
@@ -167,7 +167,8 @@ local function Broadcast(...)
     local id = ChannelId()
     if not id then return end
     local msg = table.concat({ TAG, ... }, SEP)
-    SendChatMessage(msg:sub(1, 250), "CHANNEL", nil, id)
+    local C = ComunidadWargamesCanal      -- en 3.3.5a, la cola común (Canal.lua); en las demás versiones, directo
+    if C then C:Enviar(msg:sub(1, 250)) else SendChatMessage(msg:sub(1, 250), "CHANNEL", nil, id) end
 end
 
 local function Whisper(target, ...)
@@ -574,7 +575,9 @@ ev:SetScript("OnEvent", function(self, event, ...)
         self:RegisterEvent("RAID_ROSTER_UPDATE")
         -- unirse al canal un poco después: los canales generales tienen que ocupar sus números antes
         addon:After(8, function()
-            if JoinTemporaryChannel then JoinTemporaryChannel(CHANNEL) else JoinChannelByName(CHANNEL) end
+            local C = ComunidadWargamesCanal
+            if C then C:Usar("Centinela_UI") return end
+            if JoinTemporaryChannel then JoinTemporaryChannel(CHANNEL, "comunidadwg") else JoinChannelByName(CHANNEL, "comunidadwg") end
             addon:After(1, HideChannel)
         end)
         local acc = 0
