@@ -4,7 +4,7 @@
 ## Notes-esES: Páginas de ajustes de Centinela UI dentro del centro de control. Se carga sola al abrirlas.
 ## Notes-esMX: Páginas de ajustes de Centinela UI dentro del centro de control. Se carga sola al abrirlas.
 ## Author: Creado por Don Arequipa - Líder de la Comunidad Wargames
-## Version: 6.0.0
+## Version: 6.0.1
 ## IconTexture: Interface\AddOns\Centinela\Media\logo_round
 ## LoadOnDemand: 1
 ## Dependencies: Centinela, Centinela_UI

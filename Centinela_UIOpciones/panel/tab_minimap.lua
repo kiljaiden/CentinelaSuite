@@ -39,20 +39,8 @@ local function RefreshAnimatedBorder()
     end
 end
 
-local AUTO_SCALE_BORDER_VISIBLE = 0.9
-local AUTO_SCALE_BORDER_HIDDEN = 1
-
 local function GetMinimapSettingsTable()
     return addon.db and addon.db.profile and addon.db.profile.minimap
-end
-
-local function GetRecommendedAnimatedBorderScale(settings)
-    -- Square presets frame the map at their own size; only round ones tuck inside the ring.
-    local square = settings and (settings.style == "dragonui_square" or settings.style == "forever_square")
-    if settings and (settings.animated_border_hide_dragonui_border == true or square) then
-        return AUTO_SCALE_BORDER_HIDDEN
-    end
-    return AUTO_SCALE_BORDER_VISIBLE
 end
 
 local function ApplyAnimatedBorderAutoScaleIfNeeded()
@@ -61,7 +49,7 @@ local function ApplyAnimatedBorderAutoScaleIfNeeded()
         return false, nil
     end
 
-    local recommended = GetRecommendedAnimatedBorderScale(settings)
+    local recommended = 1
     local changed = settings.animated_border_scale ~= recommended
     settings.animated_border_scale = recommended
     settings.animated_border_scale_auto = true
@@ -80,15 +68,7 @@ local function GetAnimatedBorderPresets()
         return addon.MinimapDecorations:GetPresetList()
     end
 
-    return {
-        ["drg_preset_01"] = "Blue Rune Circles",
-        ["drg_preset_02"] = "Blue Rune Diamond",
-        ["drg_preset_03"] = "Burning Sun",
-        ["drg_preset_04"] = "Stargate",
-        ["drg_preset_05"] = "Rogue",
-        ["drg_preset_06"] = "Emerald Portal by Korryna",
-        ["drg_preset_07"] = "Shamanism by Jaygoody",
-    }
+    return {}
 end
 
 -- Hybrid mode leaves the ring to SexyMap, so the Forever style is off there.
@@ -420,17 +400,12 @@ local function BuildMinimapTab(scroll)
     C:AddDescription(animatedBorder,
         LO["Adds decorative animated texture layers around the Centinela UI minimap."])
 
-    local hideCentinela_UIBorderToggle
-
     C:AddToggle(animatedBorder, {
         label = LO["Enable Minimap Decorations"],
         dbPath = "minimap.animated_border_enabled",
         callback = function()
             if not IsAnimatedBorderEnabled() then
                 C:SetDBValue("minimap.animated_border_hide_dragonui_border", false)
-                if hideCentinela_UIBorderToggle and hideCentinela_UIBorderToggle.SetValue then
-                    hideCentinela_UIBorderToggle:SetValue(false)
-                end
             end
             UpdateAnimatedBorderSectionState()
             RefreshAnimatedBorder()
@@ -454,19 +429,6 @@ local function BuildMinimapTab(scroll)
         dbPath = "minimap.animated_border_animations",
         callback = RefreshAnimatedBorder,
     })
-
-    hideCentinela_UIBorderToggle = C:AddToggle(animatedBorder, {
-        label = LO["Hide Centinela UI Border"],
-        dbPath = "minimap.animated_border_hide_dragonui_border",
-        callback = function()
-            local _, recommendedScale = ApplyAnimatedBorderAutoScaleIfNeeded()
-            if recommendedScale and animatedBorderScaleSlider and animatedBorderScaleSlider.SetValue then
-                animatedBorderScaleSlider:SetValue(recommendedScale)
-            end
-            RefreshAnimatedBorder()
-        end,
-    })
-    animatedBorderWidgets[#animatedBorderWidgets + 1] = hideCentinela_UIBorderToggle
 
     animatedBorderScaleSlider = C:AddSlider(animatedBorder, {
         label = LO["Scale"],

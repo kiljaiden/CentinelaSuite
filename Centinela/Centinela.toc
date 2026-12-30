@@ -4,7 +4,7 @@
 ## Notes-esES: Núcleo de Centinela Suite 6: centro de control, perfiles, modo edición y minimapa. Cada pieza es un accesorio aparte.
 ## Notes-esMX: Núcleo de Centinela Suite 6: centro de control, perfiles, modo edición y minimapa. Cada pieza es un accesorio aparte.
 ## Author: Creado por Don Arequipa - Líder de la Comunidad Wargames
-## Version: 6.9.1
+## Version: 6.9.2
 ## X-License: Todos los derechos reservados (ver LICENCIA.txt)
 ## IconTexture: Interface\AddOns\Centinela\Media\logo_round
 ## SavedVariables: CentinelaDB

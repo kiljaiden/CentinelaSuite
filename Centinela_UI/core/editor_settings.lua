@@ -1497,8 +1497,7 @@ end
 -- Mirrors the Options tab: the scale follows the border unless the user has set it by hand.
 local function ApplyDecorationAutoScale()
     if GetDB("minimap.animated_border_scale_auto") == false then return end
-    local hidden = GetDB("minimap.animated_border_hide_dragonui_border") == true
-    SetDB("minimap.animated_border_scale", (hidden or SquareMinimap()) and 1 or 0.9)
+    SetDB("minimap.animated_border_scale", 1)
     SetDB("minimap.animated_border_scale_auto", true)
 end
 
@@ -1594,15 +1593,6 @@ E.Register("minimap", { settings = {
         end }),
     Check(T("Animated Effects"), "minimap.animated_border_animations", R.minimapDecor, {
         hidden = NoDecorations, disabled = DecorationsOff }),
-    Check(T("Hide Centinela UI Border"), "minimap.animated_border_hide_dragonui_border", R.minimapDecor, {
-        hidden = NoDecorations,
-        disabled = DecorationsOff,
-        set = function(value)
-            SetDB("minimap.animated_border_hide_dragonui_border", value)
-            ApplyDecorationAutoScale()
-            Immediate(R.minimapDecor)
-            E.Rebuild()
-        end }),
     Slider(T("Scale"), "minimap.animated_border_scale", 0.5, 2, 0.01, R.minimapDecor, {
         hidden = NoDecorations,
         disabled = DecorationsOff,

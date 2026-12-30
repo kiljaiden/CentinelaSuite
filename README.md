@@ -6,10 +6,10 @@
 
 Suite completa para jugar banda y mazmorra: avisos de jefes con voz, una interfaz nueva para todo el juego, marcos de banda y medidor. Todo se maneja desde un solo centro de control, con perfiles y modo edición.
 
-![versión](https://img.shields.io/badge/versión-6.9.1-blue) ![WoW](https://img.shields.io/badge/WoW-3.3.5a-orange) ![idioma](https://img.shields.io/badge/idioma-español-green)
+![versión](https://img.shields.io/badge/versión-6.9.2-blue) ![WoW](https://img.shields.io/badge/WoW-3.3.5a-orange) ![idioma](https://img.shields.io/badge/idioma-español-green)
 
 > [!NOTE]
-> **[Descargar la versión 6.9.1](https://github.com/kiljaiden/CentinelaSuite/releases/latest)**
+> **[Descargar la versión 6.9.2](https://github.com/kiljaiden/CentinelaSuite/releases/latest)**
 
 <p align="center">
   <img src="captura.png" alt="Centinela Suite en el juego" width="900">

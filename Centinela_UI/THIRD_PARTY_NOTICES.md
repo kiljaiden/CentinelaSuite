@@ -100,15 +100,6 @@ file carries no license header. DragonUI applies two local patches:
   Lesser Healing Wave (2026-05-02);
 - the UNIT_AURA handler ignores events that arrive without a unit (2026-07-08).
 
-## SexyMap border presets (used with permission)
-
-The minimap decoration presets and the texture-rotation helper in
-`DragonUI/modules/minimap_decorations.lua` are adapted from SexyMap by funkydude (Funkeh), an
-"All Rights Reserved" project; they came from an older public WotLK version of SexyMap. The author
-gave DragonUI permission to keep using and distributing them on 2026-09-27 (Discord). This material
-is included with that permission only and is not covered by DragonUI's MIT license; the rest of the
-file is DragonUI's own code under MIT.
-
 ## zlib License: LibDeflate
 
 `DragonUI/libs/LibDeflate/LibDeflate.lua` (1.0.2) is Copyright (C) 2018-2020 Haoqian He, licensed
